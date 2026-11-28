@@ -165,7 +165,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <input id="couple-room-input" type="text" value="nuestro-nidito" placeholder="ej: cami-y-salva"
+        <input id="couple-room-input" type="text" value="amysalva" placeholder="ej: cami-y-salva"
           class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-2 text-sm font-semibold text-espresso-900 w-40 sm:w-44 focus:outline-none focus:ring-2 focus:ring-terracotta-400" />
         <button id="join-room-btn" class="bg-espresso-900 hover:bg-espresso-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition shrink-0">
           Aplicar
@@ -587,7 +587,7 @@
 
     const state = {
       selectedDate: getTodayISO(),
-      roomCode: localStorage.getItem('couple_room_code') || 'nuestro-nidito',
+      roomCode: localStorage.getItem('couple_room_code') || 'amysalva',
       entries: {}, // Mapa { "YYYY-MM-DD": { met, meals, love, activities, note, updatedAt } }
       activeTab: 'daily',
       statsPeriod: 'month', // 'month' | 'all'
@@ -721,7 +721,7 @@
     // 4. PERSISTENCIA LOCAL + SINCRONIZACIÓN CON FIRESTORE (EN TIEMPO REAL)
     // =========================================================================
     function sanitizeRoomCode(raw) {
-      return raw.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-') || 'nuestro-nidito';
+      return raw.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-') || 'amysalva';
     }
 
     function getLocalStorageKey() {
