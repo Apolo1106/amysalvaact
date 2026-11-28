@@ -4,1224 +4,721 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nuestro Diario — Tracker de Pareja</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Plus Jakarta Sans & Fraunces para títulos románticos -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            serif: ['"Fraunces"', 'serif'],
-          },
-          colors: {
-            cream: {
-              50: '#FDFBF7',
-              100: '#F8F3EA',
-              200: '#EFE5D5',
-            },
-            terracotta: {
-              400: '#D97757',
-              500: '#C86446',
-              600: '#B05236',
-            },
-            blush: {
-              50: '#FDF2F4',
-              100: '#FCE4E8',
-              200: '#F8C6D0',
-              400: '#E87A90',
-              500: '#D65A73',
-            },
-            espresso: {
-              800: '#2D2422',
-              900: '#1F1816',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <style>
     body {
-      background-color: #FDFBF7;
-      color: #2D2422;
-      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FFFBF7;
+      color: #2D2424;
     }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(239, 229, 213, 0.9);
-      box-shadow: 0 10px 30px -10px rgba(45, 36, 34, 0.06);
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
     }
-    .heart-pulse {
-      animation: pulse-soft 2s infinite;
+    .card-soft {
+      background: #FFFFFF;
+      border: 1px solid #F3E8E2;
+      box-shadow: 0 10px 30px -10px rgba(180, 110, 110, 0.08);
     }
-    @keyframes pulse-soft {
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes heartbeat {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
+      50% { transform: scale(1.15); }
     }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F8F3EA;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #D97757;
-      border-radius: 9999px;
-    }
+    .animate-heart { animation: heartbeat 1.4s infinite ease-in-out; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-blush-200 selection:text-espresso-900">
+<body class="min-h-screen pb-16">
 
-  <!-- Notificación Toast Flotante -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Modal de Configuración para GitHub Pages (si se usa fuera de este entorno) -->
-  <div id="setup-modal" class="fixed inset-0 bg-espresso-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cream-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif text-xl font-bold text-espresso-900 flex items-center gap-2">
-          <i data-lucide="cloud" class="w-5 h-5 text-terracotta-500"></i>
-          Configuración de Nube
-        </h3>
-        <button id="close-setup-btn" class="p-2 rounded-full hover:bg-cream-100 text-espresso-800">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <p class="text-sm text-espresso-800/80 mb-4 leading-relaxed">
-        Esta app ya funciona automáticamente aquí. Si vas a subir este archivo <code class="bg-cream-100 px-1.5 py-0.5 rounded text-terracotta-600 font-semibold">index.html</code> a <strong>GitHub Pages</strong> para usarla con tu novia, pega aquí el objeto <code class="bg-cream-100 px-1.5 py-0.5 rounded">firebaseConfig</code> de tu proyecto gratuito de Firebase para sincronizar ambos celulares:
-      </p>
-      <textarea id="custom-firebase-input" rows="5" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}' class="w-full rounded-2xl border border-cream-200 bg-cream-50 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-terracotta-400 mb-3"></textarea>
-      <div class="flex gap-2 justify-end">
-        <button id="save-firebase-btn" class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm">
-          Guardar y Conectar
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Header Principal -->
-  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
-    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+  <!-- Barra Superior -->
+  <header class="sticky top-0 z-30 bg-[#FFFBF7]/95 backdrop-blur-md border-b border-[#F3E8E2]">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-terracotta-400 to-blush-500 flex items-center justify-center text-white shadow-md">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-md shadow-rose-200">
           <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
         </div>
         <div>
-          <h1 class="font-serif text-lg sm:text-xl font-bold text-espresso-900 leading-tight">Nuestro Diario</h1>
-          <div class="flex items-center gap-1.5 text-xs text-espresso-800/70">
+          <h1 class="font-serif-title text-xl font-bold text-stone-800 leading-tight">Nuestro Diario</h1>
+          <div id="sync-status" class="flex items-center gap-1.5 text-xs font-medium text-amber-600">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="sync-status">Conectando...</span>
+            <span id="sync-text">Iniciando...</span>
           </div>
         </div>
       </div>
 
-      <!-- Navegación de Vistas + Código de Pareja -->
       <div class="flex items-center gap-2">
-        <button id="open-setup-btn" title="Configuración para GitHub" class="p-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-espresso-800 transition">
-          <i data-lucide="settings" class="w-4 h-4"></i>
+        <button type="button" id="btn-tab-log" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-rose-500 text-white shadow-sm transition">
+          Registro
+        </button>
+        <button type="button" id="btn-tab-stats" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-600 hover:bg-rose-50 transition">
+          Estadísticas
         </button>
       </div>
-    </div>
-
-    <!-- Barra de Pestañas (Tabs) -->
-    <div class="max-w-4xl mx-auto px-4 pb-2.5">
-      <nav class="grid grid-cols-2 bg-cream-100 p-1 rounded-2xl border border-cream-200/70">
-        <button id="tab-daily" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-espresso-900 shadow-sm">
-          <i data-lucide="calendar-heart" class="w-4 h-4 text-terracotta-500"></i>
-          <span>Registro del Día</span>
-        </button>
-        <button id="tab-stats" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-espresso-800/70 hover:text-espresso-900">
-          <i data-lucide="sparkles" class="w-4 h-4 text-blush-500"></i>
-          <span>Estadísticas e Historial</span>
-        </button>
-      </nav>
     </div>
   </header>
 
-  <!-- Contenido Principal -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Banner de Sala Compartida (Para que ambos entren al mismo espacio) -->
-    <section class="glass-card rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- Banner de código de pareja compartido -->
+    <section class="card-soft rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-rose-50/70 to-amber-50/70">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-cream-100 flex items-center justify-center text-terracotta-500 shrink-0">
-          <i data-lucide="key-round" class="w-4 h-4"></i>
+        <div class="p-2.5 rounded-xl bg-white text-rose-500 border border-rose-100 shrink-0">
+          <i data-lucide="users" class="w-5 h-5"></i>
         </div>
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-espresso-800/60">Código de Pareja Compartido</p>
-          <p class="text-xs text-espresso-800/80">Usen la misma palabra clave en ambos celulares para sincronizar todo.</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Código de Pareja Compartido</p>
+          <p class="text-xs text-stone-500">Usen la misma palabra clave en ambos celulares para sincronizar.</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <input id="couple-room-input" type="text" value="nuestro-nidito" placeholder="ej: cami-y-salva"
-          class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-2 text-sm font-semibold text-espresso-900 w-40 sm:w-44 focus:outline-none focus:ring-2 focus:ring-terracotta-400" />
-        <button id="join-room-btn" class="bg-espresso-900 hover:bg-espresso-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition shrink-0">
-          Aplicar
+        <input id="couple-code-input" type="text" placeholder="Ej: amyysalva" class="w-full sm:w-40 px-3 py-2 text-sm font-semibold rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-400" />
+        <button type="button" id="btn-connect-code" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold transition shrink-0">
+          Conectar
         </button>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- VISTA 1: REGISTRO DEL DÍA                                 -->
-    <!-- ========================================================= -->
-    <div id="view-daily" class="space-y-6">
+    <!-- Aviso de error de Firebase si llegara a ocurrir -->
+    <div id="firebase-alert" class="hidden rounded-2xl p-3.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+      <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+      <div id="firebase-alert-text"></div>
+    </div>
 
-      <!-- Selector de Fecha y Navegación Rápida -->
-      <section class="glass-card rounded-3xl p-4 sm:p-5">
+    <!-- ==================== VISTA 1: REGISTRO DIARIO ==================== -->
+    <div id="view-log" class="space-y-5">
+
+      <!-- Navegador de Fecha + Tira de días del mes -->
+      <section class="card-soft rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <button id="prev-day-btn" class="p-3 rounded-2xl bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95" aria-label="Día anterior">
+          <button type="button" id="btn-prev-day" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-600 transition" aria-label="Día anterior">
             <i data-lucide="chevron-left" class="w-5 h-5"></i>
           </button>
 
-          <div class="flex flex-col items-center text-center">
+          <div class="flex flex-col items-center">
             <div class="flex items-center gap-2">
-              <span id="human-date-label" class="font-serif text-xl sm:text-2xl font-bold text-espresso-900 capitalize">Hoy</span>
-              <span id="day-saved-badge" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
-                <i data-lucide="check-circle-2" class="w-3 h-3"></i> Guardado
-              </span>
+              <input id="date-picker" type="date" class="text-base font-bold text-stone-800 bg-transparent border-none focus:outline-none cursor-pointer text-center" />
             </div>
-            <div class="flex items-center gap-2 mt-1">
-              <input id="date-picker" type="date" class="bg-cream-100/80 border border-cream-200 rounded-xl px-3 py-1 text-xs font-semibold text-espresso-800 focus:outline-none focus:ring-2 focus:ring-terracotta-400 cursor-pointer" />
-              <button id="today-btn" class="hidden text-xs font-semibold text-terracotta-600 hover:underline px-2 py-1">
-                Volver a hoy
-              </button>
-            </div>
+            <span id="date-human-label" class="text-xs font-medium text-rose-500 capitalize">Hoy</span>
           </div>
 
-          <button id="next-day-btn" class="p-3 rounded-2xl bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95" aria-label="Día siguiente">
+          <button type="button" id="btn-next-day" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-600 transition" aria-label="Día siguiente">
             <i data-lucide="chevron-right" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <!-- Mini Tira Visual del Mes (Indicador de días con registros) -->
-        <div class="mt-4 pt-3 border-t border-cream-200/70">
-          <div class="flex items-center justify-between text-[11px] text-espresso-800/60 mb-2">
-            <span id="month-strip-label" class="font-semibold capitalize">Días del mes</span>
-            <span class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-terracotta-500"></span> Juntos</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blush-500"></span> Amor</span>
-            </span>
-          </div>
-          <div id="month-days-strip" class="flex gap-1.5 overflow-x-auto pb-1.5">
-            <!-- Se genera dinámicamente -->
-          </div>
-        </div>
+        <!-- Tira rápida de días del mes -->
+        <div id="month-days-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 pb-1"></div>
       </section>
 
-      <!-- Interruptor Principal: ¿Nos juntamos hoy? -->
-      <section class="glass-card rounded-3xl p-5 sm:p-6 transition-all">
+      <!-- 1. Interruptor Principal: ¿Nos juntamos? -->
+      <section class="card-soft rounded-3xl p-5">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div id="met-icon-box" class="w-12 h-12 rounded-2xl bg-cream-100 text-espresso-800/50 flex items-center justify-center transition-colors">
-              <i data-lucide="users" class="w-6 h-6"></i>
+            <div id="together-icon-box" class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center transition-colors">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
             </div>
             <div>
-              <h2 class="font-serif text-lg sm:text-xl font-bold text-espresso-900">¿Nos juntamos este día?</h2>
-              <p id="met-subtitle" class="text-xs sm:text-sm text-espresso-800/70">Activá el interruptor si nos vimos</p>
+              <h2 class="text-lg font-bold text-stone-800">¿Nos juntamos este día?</h2>
+              <p id="together-subtext" class="text-xs text-stone-500">Tocá el interruptor para marcar el encuentro</p>
             </div>
           </div>
 
-          <!-- Toggle Switch Grande y Táctil -->
-          <button id="toggle-met-btn" type="button" role="switch" aria-checked="false"
-            class="relative inline-flex h-9 w-16 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-cream-200 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-terracotta-400 focus:ring-offset-2">
-            <span id="toggle-met-knob" class="pointer-events-none inline-block h-8 w-8 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+          <button type="button" id="btn-toggle-together" role="switch" aria-checked="false" class="relative inline-flex h-9 w-16 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-stone-200 transition-colors duration-200 ease-in-out focus:outline-none">
+            <span id="toggle-knob" class="pointer-events-none inline-block h-8 w-8 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-0"></span>
           </button>
         </div>
       </section>
 
-      <!-- Panel Desplegable de Detalles de la Cita (Visible cuando "Nos juntamos" = true) -->
-      <div id="date-details-panel" class="hidden space-y-6 transition-all">
+      <!-- Contenido desplegable cuando "Nos juntamos" está activo -->
+      <div id="together-details" class="hidden space-y-5">
 
-        <!-- 1. Comidas Juntos -->
-        <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <!-- 2. Comidas compartidas -->
+        <section class="card-soft rounded-3xl p-5 space-y-3.5">
           <div class="flex items-center justify-between">
-            <h3 class="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
-              <i data-lucide="utensils" class="w-5 h-5 text-terracotta-500"></i>
-              ¿Qué comimos juntos?
+            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-500 flex items-center gap-2">
+              <i data-lucide="utensils" class="w-4 h-4 text-amber-500"></i>
+              Comidas juntos
             </h3>
-            <span id="meals-count-badge" class="text-xs font-semibold bg-cream-100 text-terracotta-600 px-2.5 py-1 rounded-full">0 comidas</span>
+            <span id="meals-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">0 elegidas</span>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="meals-grid">
-            <!-- Desayuno -->
-            <button type="button" data-meal="desayuno" class="meal-chip group flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-cream-200 bg-white hover:border-terracotta-400/60 transition-all active:scale-95">
-              <span class="text-2xl">☕</span>
-              <span class="text-sm font-semibold text-espresso-900">Desayuno</span>
-            </button>
-            <!-- Almuerzo -->
-            <button type="button" data-meal="almuerzo" class="meal-chip group flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-cream-200 bg-white hover:border-terracotta-400/60 transition-all active:scale-95">
-              <span class="text-2xl">🍝</span>
-              <span class="text-sm font-semibold text-espresso-900">Almuerzo</span>
-            </button>
-            <!-- Merienda -->
-            <button type="button" data-meal="merienda" class="meal-chip group flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-cream-200 bg-white hover:border-terracotta-400/60 transition-all active:scale-95">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="meals-grid">
+            <button type="button" data-meal="desayuno" class="meal-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl border-2 border-stone-100 bg-stone-50/50 text-stone-600 hover:border-amber-200 transition">
               <span class="text-2xl">🥐</span>
-              <span class="text-sm font-semibold text-espresso-900">Merienda</span>
+              <span class="text-xs font-bold">Desayunamos</span>
             </button>
-            <!-- Cena -->
-            <button type="button" data-meal="cena" class="meal-chip group flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-cream-200 bg-white hover:border-terracotta-400/60 transition-all active:scale-95">
-              <span class="text-2xl">🍷</span>
-              <span class="text-sm font-semibold text-espresso-900">Cena</span>
+            <button type="button" data-meal="almuerzo" class="meal-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl border-2 border-stone-100 bg-stone-50/50 text-stone-600 hover:border-amber-200 transition">
+              <span class="text-2xl">🍝</span>
+              <span class="text-xs font-bold">Almorzamos</span>
+            </button>
+            <button type="button" data-meal="merienda" class="meal-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl border-2 border-stone-100 bg-stone-50/50 text-stone-600 hover:border-amber-200 transition">
+              <span class="text-2xl">🧉</span>
+              <span class="text-xs font-bold">Merendamos</span>
+            </button>
+            <button type="button" data-meal="cena" class="meal-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl border-2 border-stone-100 bg-stone-50/50 text-stone-600 hover:border-amber-200 transition">
+              <span class="text-2xl">🍕</span>
+              <span class="text-xs font-bold">Cenamos</span>
             </button>
           </div>
         </section>
 
-        <!-- 2. Momento Especial: Hubo Amor -->
-        <section class="glass-card rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-white to-blush-50/70">
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <div id="love-icon-box" class="w-12 h-12 rounded-2xl bg-blush-100 text-blush-400 flex items-center justify-center transition-all">
-                <i data-lucide="heart" class="w-6 h-6"></i>
+        <!-- 3. Momento especial: ¿Hubo amor? -->
+        <section class="card-soft rounded-3xl p-5">
+          <button type="button" id="btn-toggle-love" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border-2 border-rose-100 bg-rose-50/40 hover:bg-rose-50 transition">
+            <div class="flex items-center gap-3">
+              <div id="love-icon-wrap" class="w-11 h-11 rounded-2xl bg-white text-rose-300 flex items-center justify-center shadow-sm transition">
+                <i data-lucide="flame" class="w-6 h-6"></i>
               </div>
-              <div>
-                <h3 class="font-serif text-lg font-bold text-espresso-900">Hubo amor ❤️</h3>
-                <p class="text-xs sm:text-sm text-espresso-800/70">Un momento íntimo y especial juntos</p>
+              <div class="text-left">
+                <p class="font-bold text-stone-800 text-base">¿Hubo amor? ❤️</p>
+                <p id="love-status-text" class="text-xs text-stone-500">Tocá para marcar si hubo intimidad</p>
               </div>
             </div>
-
-            <button id="toggle-love-btn" type="button"
-              class="px-5 py-3 rounded-2xl font-semibold text-sm border-2 border-blush-200 bg-white text-blush-500 hover:bg-blush-50 transition-all active:scale-95 flex items-center gap-2">
-              <i data-lucide="heart" class="w-4 h-4"></i>
-              <span id="love-btn-text">Marcar</span>
-            </button>
-          </div>
+            <span id="love-pill" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-stone-400 border border-stone-200">
+              No marcado
+            </span>
+          </button>
         </section>
 
-        <!-- 3. Actividades Aparte -->
-        <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div>
-            <h3 class="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-5 h-5 text-terracotta-500"></i>
-              Actividades aparte
-            </h3>
-            <p class="text-xs text-espresso-800/70 mt-0.5">Elegí sugerencias rápidas o agregá lo que hicieron</p>
-          </div>
-
-          <!-- Etiquetas Rápidas Sugeridas -->
-          <div class="flex flex-wrap gap-2" id="suggested-activities">
-            <button type="button" data-act="🎬 Película / Serie" class="quick-act-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95">🎬 Película / Serie</button>
-            <button type="button" data-act="🚶‍♂️ Salida / Paseo" class="quick-act-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95">🚶‍♂️ Salida / Paseo</button>
-            <button type="button" data-act="👩‍🍳 Cocinamos juntos" class="quick-act-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95">👩‍🍳 Cocinamos juntos</button>
-            <button type="button" data-act="🎮 Juegos" class="quick-act-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95">🎮 Juegos</button>
-            <button type="button" data-act="📚 Estudio / Trabajo" class="quick-act-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95">📚 Estudio / Trabajo</button>
-            <button type="button" data-act="🏃‍♀️ Deporte / Caminata" class="quick-act-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95">🏃‍♀️ Deporte / Caminata</button>
-            <button type="button" data-act="🧉 Mates" class="quick-act-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95">🧉 Mates</button>
-          </div>
-
-          <!-- Input para Actividad Personalizada -->
-          <form id="custom-activity-form" class="flex gap-2">
-            <input id="custom-activity-input" type="text" placeholder="Ej: Fuimos al cine, armamos un rompecabezas..."
-              class="flex-1 bg-cream-50 border border-cream-200 rounded-2xl px-4 py-3 text-sm text-espresso-900 placeholder:text-espresso-800/40 focus:outline-none focus:ring-2 focus:ring-terracotta-400" />
-            <button type="submit" class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold px-4 py-3 rounded-2xl text-sm transition flex items-center gap-1.5 shrink-0 active:scale-95 shadow-sm">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Agregar</span>
-            </button>
-          </form>
-
-          <!-- Lista de Actividades Agregadas Hoy -->
-          <div id="selected-activities-list" class="flex flex-wrap gap-2 pt-1">
-            <!-- Se llena dinámicamente -->
-          </div>
-        </section>
-
-        <!-- 4. Notas / Recuerdo del Día -->
-        <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+        <!-- 4. Actividades aparte -->
+        <section class="card-soft rounded-3xl p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <label for="day-note-input" class="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
-              <i data-lucide="pen-line" class="w-5 h-5 text-terracotta-500"></i>
-              Recuerdo o nota del día
-            </label>
-            <span class="text-xs text-espresso-800/50">Opcional</span>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-500 flex items-center gap-2">
+              <i data-lucide="calendar-heart" class="w-4 h-4 text-rose-500"></i>
+              ¿Qué hicimos juntos?
+            </h3>
           </div>
-          <textarea id="day-note-input" rows="3" placeholder="Escribí algún detalle lindo, dónde fueron o algo gracioso que pasó..."
-            class="w-full bg-cream-50 border border-cream-200 rounded-2xl p-3.5 text-sm text-espresso-900 placeholder:text-espresso-800/40 focus:outline-none focus:ring-2 focus:ring-terracotta-400 resize-none"></textarea>
-          <div class="flex items-center justify-between gap-2">
-            <span id="note-autosave-hint" class="text-[11px] text-espresso-800/50">Se guarda automáticamente al escribir o tocar el botón</span>
-            <button id="save-note-btn" type="button" class="bg-espresso-900 hover:bg-espresso-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shrink-0">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i>
-              Guardar nota
+
+          <!-- Etiquetas rápidas -->
+          <div id="preset-activities" class="flex flex-wrap gap-2"></div>
+
+          <!-- Agregar actividad personalizada -->
+          <div class="flex items-center gap-2 pt-1">
+            <input id="custom-activity-input" type="text" placeholder="Agregar otra actividad (ej: Fuimos al cine, gym...)" class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-stone-200 bg-stone-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <button type="button" id="btn-add-activity" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold transition shrink-0">
+              + Sumar
             </button>
           </div>
+
+          <!-- Lista de actividades marcadas hoy -->
+          <div id="selected-activities-list" class="flex flex-wrap gap-2 pt-1"></div>
         </section>
 
+        <!-- 5. Nota o recuerdo del día -->
+        <section class="card-soft rounded-3xl p-5 space-y-2.5">
+          <label for="day-note" class="text-sm font-bold uppercase tracking-wider text-stone-500 flex items-center gap-2">
+            <i data-lucide="notebook-pen" class="w-4 h-4 text-indigo-500"></i>
+            Nota o recuerdo del día
+          </label>
+          <textarea id="day-note" rows="2" placeholder="Escribí algún detalle lindo, anécdota o lugar al que fueron..." class="w-full px-3.5 py-2.5 text-sm rounded-2xl border border-stone-200 bg-stone-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"></textarea>
+        </section>
       </div>
 
-      <!-- Mensaje cuando NO se juntaron ese día -->
-      <div id="not-met-placeholder" class="glass-card rounded-3xl p-8 text-center space-y-2 border-dashed border-2 border-cream-200">
-        <div class="w-12 h-12 rounded-2xl bg-cream-100 text-espresso-800/40 flex items-center justify-center mx-auto mb-2">
-          <i data-lucide="calendar-off" class="w-6 h-6"></i>
-        </div>
-        <p class="font-serif text-base font-semibold text-espresso-800">No marcaron encuentro para esta fecha</p>
-        <p class="text-xs text-espresso-800/60 max-w-xs mx-auto">Si estuvieron juntos, activá el interruptor de arriba para registrar comidas, momentos y actividades.</p>
+      <!-- Pie de guardado -->
+      <div class="flex items-center justify-between px-2 text-xs text-stone-400">
+        <span id="save-indicator">Guardado automáticamente</span>
+        <button type="button" id="btn-clear-day" class="text-stone-400 hover:text-rose-500 underline transition">
+          Limpiar este día
+        </button>
       </div>
-
     </div>
 
-    <!-- ========================================================= -->
-    <!-- VISTA 2: ESTADÍSTICAS E HISTORIAL                         -->
-    <!-- ========================================================= -->
-    <div id="view-stats" class="hidden space-y-6">
+    <!-- ==================== VISTA 2: ESTADÍSTICAS Y DESCARGA ==================== -->
+    <div id="view-stats" class="hidden space-y-5">
 
-      <!-- Filtro de Período (Mes específico o Histórico Total) -->
-      <div class="flex flex-wrap items-center justify-between gap-3 glass-card rounded-3xl p-4">
-        <h2 class="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
-          <i data-lucide="bar-chart-3" class="w-5 h-5 text-terracotta-500"></i>
-          Resumen de Pareja
-        </h2>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex bg-cream-100 p-1 rounded-xl border border-cream-200">
-            <button id="filter-month-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-sm transition">
-              Por Mes
-            </button>
-            <button id="filter-all-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-espresso-800/70 hover:text-espresso-900 transition">
-              Histórico Total
-            </button>
-          </div>
-          <input id="stats-month-picker" type="month" class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-400 cursor-pointer" />
-        </div>
-      </div>
-
-      <!-- Tarjetas Principales (KPIs) -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
-          <span class="text-xs font-semibold text-espresso-800/60 uppercase tracking-wider">Días Juntos</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span id="stat-days-together" class="font-serif text-3xl sm:text-4xl font-bold text-espresso-900">0</span>
-            <span class="text-xs text-terracotta-600 font-semibold">días</span>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
-          <span class="text-xs font-semibold text-espresso-800/60 uppercase tracking-wider">Comidas Juntos</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span id="stat-total-meals" class="font-serif text-3xl sm:text-4xl font-bold text-terracotta-500">0</span>
-            <span class="text-xs text-espresso-800/60 font-semibold">veces</span>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between bg-gradient-to-br from-white to-blush-50">
-          <span class="text-xs font-semibold text-blush-500 uppercase tracking-wider">Hubo Amor</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span id="stat-love-count" class="font-serif text-3xl sm:text-4xl font-bold text-blush-500">0</span>
-            <span class="text-base">❤️</span>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
-          <span class="text-xs font-semibold text-espresso-800/60 uppercase tracking-wider">Mejor Racha</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span id="stat-streak" class="font-serif text-3xl sm:text-4xl font-bold text-espresso-900">0</span>
-            <span class="text-xs text-amber-600 font-semibold">días seguidos 🔥</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Desglose de Comidas y Actividades Favoritas -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Desglose de Comidas -->
-        <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <h3 class="font-serif text-base font-bold text-espresso-900 flex items-center gap-2">
-            <i data-lucide="utensils" class="w-4 h-4 text-terracotta-500"></i>
-            Desglose de Comidas
-          </h3>
-          <div class="space-y-3" id="meals-breakdown">
-            <!-- Barras generadas por JS -->
-          </div>
-        </section>
-
-        <!-- Top Actividades -->
-        <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <h3 class="font-serif text-base font-bold text-espresso-900 flex items-center gap-2">
-            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
-            Actividades Favoritas
-          </h3>
-          <div id="top-activities-list" class="space-y-2.5">
-            <!-- Lista generada por JS -->
-          </div>
-        </section>
-      </div>
-
-      <!-- NUEVO: Módulo de Exportación y Descarga Mensual -->
-      <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 bg-gradient-to-br from-white via-cream-50 to-cream-100/70 border border-terracotta-400/30">
+      <!-- Filtro de Mes y Descarga -->
+      <section class="card-soft rounded-3xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 class="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
-              <i data-lucide="download" class="w-5 h-5 text-terracotta-500"></i>
-              Descargar y Guardar Recuerdos del Mes
-            </h3>
-            <p class="text-xs text-espresso-800/70 mt-0.5">Exportá tus registros para abrir en Excel, guardar un diario en texto o hacer respaldo.</p>
+            <h2 class="font-serif-title text-xl font-bold text-stone-800">Resumen y Exportación</h2>
+            <p class="text-xs text-stone-500">Elegí un mes para ver sus estadísticas o descargar los recuerdos.</p>
           </div>
-
-          <div class="flex items-center gap-2">
-            <label for="export-period-select" class="text-xs font-semibold text-espresso-800/70 shrink-0">Período:</label>
-            <select id="export-period-select" class="bg-white border border-cream-200 rounded-xl px-3 py-2 text-xs font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-400">
-              <!-- Opciones generadas dinámicamente por mes + Todo el historial -->
-            </select>
-          </div>
+          <select id="stats-month-select" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50/50 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-rose-400">
+            <option value="ALL">Todo el historial</option>
+          </select>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <!-- Botón CSV / Excel -->
-          <button id="export-csv-btn" type="button" class="flex items-center justify-center gap-2.5 bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-xs sm:text-sm px-4 py-3.5 rounded-2xl shadow-sm transition active:scale-95">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
-            <span>Planilla Excel (.csv)</span>
+        <!-- Botones de descarga -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button type="button" id="btn-export-csv" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            Descargar Excel (.CSV)
           </button>
-
-          <!-- Botón Diario TXT -->
-          <button id="export-txt-btn" type="button" class="flex items-center justify-center gap-2.5 bg-espresso-900 hover:bg-espresso-800 text-white font-semibold text-xs sm:text-sm px-4 py-3.5 rounded-2xl shadow-sm transition active:scale-95">
-            <i data-lucide="book-heart" class="w-4 h-4 shrink-0"></i>
-            <span>Diario Resumen (.txt)</span>
+          <button type="button" id="btn-export-txt" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition shadow-sm">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            Descargar Diario (.TXT)
           </button>
-
-          <!-- Botón Respaldo JSON + Importar -->
-          <div class="flex gap-2">
-            <button id="export-json-btn" type="button" title="Descargar copia de seguridad completa" class="flex-1 flex items-center justify-center gap-2 bg-white hover:bg-cream-100 text-espresso-900 border border-cream-200 font-semibold text-xs px-3 py-3.5 rounded-2xl transition active:scale-95">
-              <i data-lucide="database-backup" class="w-4 h-4 text-terracotta-500 shrink-0"></i>
-              <span>Respaldo (.json)</span>
-            </button>
-            <label title="Restaurar respaldo .json" class="flex items-center justify-center bg-white hover:bg-cream-100 text-espresso-900 border border-cream-200 font-semibold text-xs px-3.5 py-3.5 rounded-2xl transition cursor-pointer active:scale-95">
-              <i data-lucide="upload" class="w-4 h-4 text-espresso-800"></i>
-              <input id="import-json-input" type="file" accept=".json" class="hidden" />
-            </label>
-          </div>
+          <button type="button" id="btn-export-json" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-stone-700 hover:bg-stone-800 text-white text-xs font-bold transition shadow-sm">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Respaldo (.JSON)
+          </button>
         </div>
       </section>
 
-      <!-- Historial Cronológico -->
-      <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
-            <i data-lucide="history" class="w-5 h-5 text-terracotta-500"></i>
-            Bitácora de Recuerdos
-          </h3>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="relative">
-              <i data-lucide="search" class="w-3.5 h-3.5 text-espresso-800/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="history-search-input" type="text" placeholder="Buscar nota o actividad..." class="bg-cream-50 border border-cream-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-espresso-900 placeholder:text-espresso-800/40 focus:outline-none focus:ring-2 focus:ring-terracotta-400 w-44 sm:w-52" />
-            </div>
-            <select id="history-filter-select" class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-espresso-900 focus:outline-none">
-              <option value="all">Todos los encuentros</option>
-              <option value="love">Con amor ❤️</option>
-              <option value="meals">Con comidas 🍝</option>
-              <option value="notes">Con notas escritas 📝</option>
-            </select>
-          </div>
+      <!-- Tarjetas de KPIs -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="card-soft rounded-2xl p-4 text-center">
+          <p class="text-2xl font-extrabold text-rose-500" id="stat-days-together">0</p>
+          <p class="text-xs font-semibold text-stone-500 mt-0.5">Días juntos</p>
         </div>
+        <div class="card-soft rounded-2xl p-4 text-center">
+          <p class="text-2xl font-extrabold text-amber-500" id="stat-total-meals">0</p>
+          <p class="text-xs font-semibold text-stone-500 mt-0.5">Comidas compartidas</p>
+        </div>
+        <div class="card-soft rounded-2xl p-4 text-center">
+          <p class="text-2xl font-extrabold text-pink-600" id="stat-love-count">0</p>
+          <p class="text-xs font-semibold text-stone-500 mt-0.5">Veces hubo amor ❤️</p>
+        </div>
+        <div class="card-soft rounded-2xl p-4 text-center">
+          <p class="text-2xl font-extrabold text-indigo-500" id="stat-streak">0</p>
+          <p class="text-xs font-semibold text-stone-500 mt-0.5">Mejor racha (días)</p>
+        </div>
+      </section>
 
-        <div id="history-timeline" class="space-y-3">
-          <!-- Tarjetas de días pasados -->
-        </div>
+      <!-- Desglose de Comidas y Top Actividades -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <section class="card-soft rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-stone-500">Comidas en detalle</h3>
+          <div class="space-y-2.5 text-sm" id="meals-breakdown"></div>
+        </section>
+
+        <section class="card-soft rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-stone-500">Actividades favoritas</h3>
+          <div class="space-y-2 text-sm" id="activities-ranking"></div>
+        </section>
+      </div>
+
+      <!-- Bitácora cronológica -->
+      <section class="card-soft rounded-3xl p-5 space-y-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-stone-500">Historial de encuentros</h3>
+        <div id="history-list" class="space-y-2.5"></div>
       </section>
 
     </div>
-
   </main>
 
-  <!-- Footer -->
-  <footer class="max-w-4xl w-full mx-auto px-4 py-6 text-center text-xs text-espresso-800/50">
-    Hecho con ❤️ para llevar la cuenta de nuestros momentos juntos
-  </footer>
-
-  <!-- Lógica de Firebase y Estado de la App -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. CONFIGURACIÓN DE FIREBASE (Compatible con este entorno y GitHub Pages)
+    // CONFIGURACIÓN DE FIREBASE (Proyecto: amyysalva)
     // =========================================================================
-    // Si subís este archivo a GitHub Pages, podés pegar tu firebaseConfig aquí abajo
-    // o ingresarlo directamente desde el botón de engranaje (⚙️) en la web.
-    const GITHUB_FALLBACK_CONFIG = {
-  apiKey: "AIzaSyCa_N-lPJGc33QxYmAJQQyfWPGKb19w_OY",
-  authDomain: "amyysalva.firebaseapp.com",
-  projectId: "amyysalva",
-  storageBucket: "amyysalva.firebasestorage.app",
-  messagingSenderId: "247678695771",
-  appId: "1:247678695771:web:d8a52835db0a825320027e",
-  measurementId: "G-MSWZHXJNYW"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyCa_N-lPJGc33QxYmAJQQyfWPGKb19w_OY",
+      authDomain: "amyysalva.firebaseapp.com",
+      projectId: "amyysalva",
+      storageBucket: "amyysalva.firebasestorage.app",
+      messagingSenderId: "247678695771",
+      appId: "1:247678695771:web:d8a52835db0a825320027e",
+      measurementId: "G-MSWZHXJNYW"
+    };
 
-    function resolveFirebaseConfig() {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        return JSON.parse(__firebase_config);
-      }
-      const savedCustom = localStorage.getItem('couple_tracker_fb_config');
-      if (savedCustom) {
-        try { return JSON.parse(savedCustom); } catch (e) { console.error(e); }
-      }
-      return GITHUB_FALLBACK_CONFIG;
+    const PRESET_ACTIVITIES = [
+      "🎬 Pelis / Series",
+      "🚶‍♀️ Caminar / Pasear",
+      "🎮 Jugar juntos",
+      "🍳 Cocinar juntos",
+      "🛍️ Salir de compras",
+      "☕ Café / Helado",
+      "🎵 Escuchar música",
+      "📚 Estudiar juntos",
+      "🚗 Pasear en auto",
+      "👨‍👩‍👧 Salida con amigos/flia"
+    ];
+
+    // =========================================================================
+    // ESTADO DE LA APLICACIÓN (Funciona al instante incluso offline)
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
     }
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'nuestro-diario-pareja';
-    const firebaseConfig = resolveFirebaseConfig();
+    let coupleCode = (localStorage.getItem('nd_couple_code') || 'amyysalva').trim().toLowerCase();
+    let selectedDate = getTodayISO();
+    let records = {}; // { "YYYY-MM-DD": { together, meals: [], love, activities: [], note } }
+    let noteSaveTimer = null;
 
-    let app = null;
-    let auth = null;
     let db = null;
     let currentUser = null;
     let unsubscribeSnapshot = null;
 
-    // =========================================================================
-    // 2. ESTADO GLOBAL DE LA APLICACIÓN
-    // =========================================================================
-    const getTodayISO = () => {
-      const now = new Date();
-      const offset = now.getTimezoneOffset();
-      const local = new Date(now.getTime() - (offset * 60 * 1000));
-      return local.toISOString().split('T')[0];
-    };
-
-    const state = {
-      selectedDate: getTodayISO(),
-      roomCode: localStorage.getItem('couple_room_code') || 'nuestro-nidito',
-      entries: {}, // Mapa { "YYYY-MM-DD": { met, meals, love, activities, note, updatedAt } }
-      activeTab: 'daily',
-      statsPeriod: 'month', // 'month' | 'all'
-      selectedStatsMonth: getTodayISO().slice(0, 7), // 'YYYY-MM'
-      historyFilter: 'all',
-      historySearch: ''
-    };
-
-    // Referencias DOM
-    const el = {
-      syncDot: document.getElementById('sync-dot'),
-      syncStatus: document.getElementById('sync-status'),
-      roomInput: document.getElementById('couple-room-input'),
-      joinRoomBtn: document.getElementById('join-room-btn'),
-      tabDaily: document.getElementById('tab-daily'),
-      tabStats: document.getElementById('tab-stats'),
-      viewDaily: document.getElementById('view-daily'),
-      viewStats: document.getElementById('view-stats'),
-      datePicker: document.getElementById('date-picker'),
-      humanDateLabel: document.getElementById('human-date-label'),
-      daySavedBadge: document.getElementById('day-saved-badge'),
-      todayBtn: document.getElementById('today-btn'),
-      prevDayBtn: document.getElementById('prev-day-btn'),
-      nextDayBtn: document.getElementById('next-day-btn'),
-      monthStripLabel: document.getElementById('month-strip-label'),
-      monthDaysStrip: document.getElementById('month-days-strip'),
-      toggleMetBtn: document.getElementById('toggle-met-btn'),
-      toggleMetKnob: document.getElementById('toggle-met-knob'),
-      metIconBox: document.getElementById('met-icon-box'),
-      metSubtitle: document.getElementById('met-subtitle'),
-      dateDetailsPanel: document.getElementById('date-details-panel'),
-      notMetPlaceholder: document.getElementById('not-met-placeholder'),
-      mealsCountBadge: document.getElementById('meals-count-badge'),
-      toggleLoveBtn: document.getElementById('toggle-love-btn'),
-      loveIconBox: document.getElementById('love-icon-box'),
-      loveBtnText: document.getElementById('love-btn-text'),
-      customActivityForm: document.getElementById('custom-activity-form'),
-      customActivityInput: document.getElementById('custom-activity-input'),
-      selectedActivitiesList: document.getElementById('selected-activities-list'),
-      dayNoteInput: document.getElementById('day-note-input'),
-      saveNoteBtn: document.getElementById('save-note-btn'),
-      // Stats
-      filterMonthBtn: document.getElementById('filter-month-btn'),
-      filterAllBtn: document.getElementById('filter-all-btn'),
-      statsMonthPicker: document.getElementById('stats-month-picker'),
-      statDaysTogether: document.getElementById('stat-days-together'),
-      statTotalMeals: document.getElementById('stat-total-meals'),
-      statLoveCount: document.getElementById('stat-love-count'),
-      statStreak: document.getElementById('stat-streak'),
-      mealsBreakdown: document.getElementById('meals-breakdown'),
-      topActivitiesList: document.getElementById('top-activities-list'),
-      exportPeriodSelect: document.getElementById('export-period-select'),
-      exportCsvBtn: document.getElementById('export-csv-btn'),
-      exportTxtBtn: document.getElementById('export-txt-btn'),
-      exportJsonBtn: document.getElementById('export-json-btn'),
-      importJsonInput: document.getElementById('import-json-input'),
-      historySearchInput: document.getElementById('history-search-input'),
-      historyFilterSelect: document.getElementById('history-filter-select'),
-      historyTimeline: document.getElementById('history-timeline'),
-      // Setup Modal
-      setupModal: document.getElementById('setup-modal'),
-      openSetupBtn: document.getElementById('open-setup-btn'),
-      closeSetupBtn: document.getElementById('close-setup-btn'),
-      customFirebaseInput: document.getElementById('custom-firebase-input'),
-      saveFirebaseBtn: document.getElementById('save-firebase-btn'),
-    };
-
-    // =========================================================================
-    // 3. UTILIDADES DE INTERFAZ Y FECHAS
-    // =========================================================================
-    function showToast(message, icon = '✨') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = 'bg-espresso-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
-      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 2400);
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(`nd_records_${coupleCode}`);
+        records = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        records = {};
+      }
     }
 
-    function formatHumanDate(isoDate) {
-      const today = getTodayISO();
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-
-      const yesterdayDate = new Date();
-      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-      const yesterdayISO = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
-
-      if (isoDate === today) return 'Hoy';
-      if (isoDate === yesterdayISO) return 'Ayer';
-
-      return dateObj.toLocaleDateString('es-AR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long'
-      });
+    function saveLocalRecords() {
+      try {
+        localStorage.setItem(`nd_records_${coupleCode}`, JSON.stringify(records));
+      } catch (e) {
+        console.error("Error guardando en localStorage:", e);
+      }
     }
 
-    function shiftDate(isoDate, deltaDays) {
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      dateObj.setDate(dateObj.getDate() + deltaDays);
-      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-    }
-
-    function getDefaultEntry(dateStr) {
+    function getEmptyDay() {
       return {
-        date: dateStr,
-        met: false,
+        together: false,
         meals: [],
         love: false,
         activities: [],
-        note: '',
-        updatedAt: Date.now()
+        note: ""
       };
     }
 
-    function getCurrentEntry() {
-      return state.entries[state.selectedDate] || getDefaultEntry(state.selectedDate);
+    function getDayData(dateStr) {
+      return records[dateStr] ? { ...getEmptyDay(), ...records[dateStr] } : getEmptyDay();
     }
 
     // =========================================================================
-    // 4. PERSISTENCIA LOCAL + SINCRONIZACIÓN CON FIRESTORE (EN TIEMPO REAL)
+    // GUARDADO (Local inmediato + Nube en tiempo real)
     // =========================================================================
-    function sanitizeRoomCode(raw) {
-      return raw.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-') || 'nuestro-nidito';
-    }
-
-    function getLocalStorageKey() {
-      return `couple_entries_backup_${sanitizeRoomCode(state.roomCode)}`;
-    }
-
-    function loadLocalBackup() {
-      try {
-        const raw = localStorage.getItem(getLocalStorageKey());
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state.entries = parsed;
-          }
-        }
-      } catch (e) {
-        console.warn('No se pudo leer respaldo local:', e);
-      }
-    }
-
-    function saveLocalBackup() {
-      try {
-        localStorage.setItem(getLocalStorageKey(), JSON.stringify(state.entries));
-      } catch (e) {
-        console.warn('No se pudo guardar respaldo local:', e);
-      }
-    }
-
-    function getRoomCollectionRef() {
-      // Ruta pública compartida por código de pareja bajo /artifacts/{appId}/public/data/{collectionName}
-      const collectionName = `couple_${sanitizeRoomCode(state.roomCode)}`;
-      return collection(db, 'artifacts', appId, 'public', 'data', collectionName);
-    }
-
-    async function saveEntryToCloud(updatedEntry) {
-      // 1. Actualización optimista en memoria + respaldo automático en localStorage
-      const entryToSave = {
-        ...updatedEntry,
-        updatedAt: Date.now()
-      };
-      state.entries[entryToSave.date] = entryToSave;
-      saveLocalBackup();
-
-      renderDailyView();
-      if (state.activeTab === 'stats') renderStatsView();
-
-      // 2. Guardar en la nube (Firebase Firestore) si está conectado
-      if (!db || !currentUser) {
-        el.syncStatus.textContent = `Guardado en dispositivo · Sala "${state.roomCode}"`;
-        return;
+    async function persistDay(dateStr, data) {
+      const hasContent = data.together || data.meals.length > 0 || data.love || data.activities.length > 0 || (data.note && data.note.trim() !== "");
+      if (hasContent) {
+        records[dateStr] = { ...data, updatedAt: Date.now() };
+      } else {
+        delete records[dateStr];
       }
 
-      try {
-        el.syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-        el.syncStatus.textContent = 'Guardando en la nube...';
-        const collectionName = `couple_${sanitizeRoomCode(state.roomCode)}`;
-        const docRef = doc(db, 'artifacts', appId, 'public', 'data', collectionName, entryToSave.date);
-        await setDoc(docRef, entryToSave);
-        el.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        el.syncStatus.textContent = `Guardado en la nube ✓ · "${state.roomCode}"`;
-      } catch (error) {
-        console.error('Error al guardar en Firestore:', error);
-        el.syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        el.syncStatus.textContent = 'Guardado local (sin conexión a nube)';
-      }
-    }
+      saveLocalRecords();
+      renderAll();
 
-    function subscribeToRoomData() {
-      // Cargar primero lo que haya en respaldo local para visualización inmediata
-      loadLocalBackup();
-      renderDailyView();
-
-      if (!db || !currentUser) return;
-
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-      }
-
-      el.syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-      el.syncStatus.textContent = `Sincronizando (${state.roomCode})...`;
-
-      const colRef = getRoomCollectionRef();
-      unsubscribeSnapshot = onSnapshot(
-        colRef,
-        (snapshot) => {
-          const loaded = {};
-          snapshot.forEach((docSnap) => {
-            loaded[docSnap.id] = docSnap.data();
+      const indicator = document.getElementById('save-indicator');
+      if (db && currentUser) {
+        indicator.textContent = "Sincronizando con la nube...";
+        try {
+          const docRef = doc(db, "parejas", coupleCode, "dias", dateStr);
+          await setDoc(docRef, {
+            together: Boolean(data.together),
+            meals: Array.isArray(data.meals) ? data.meals : [],
+            love: Boolean(data.love),
+            activities: Array.isArray(data.activities) ? data.activities : [],
+            note: data.note || "",
+            updatedAt: Date.now()
           });
-          // Combinar datos locales no subidos con datos de la nube (gana el más reciente)
-          const merged = { ...state.entries };
-          Object.entries(loaded).forEach(([dateKey, cloudData]) => {
-            const localData = merged[dateKey];
-            if (!localData || (cloudData.updatedAt || 0) >= (localData.updatedAt || 0)) {
-              merged[dateKey] = cloudData;
-            }
-          });
-          state.entries = merged;
-          saveLocalBackup();
-
-          el.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-          el.syncStatus.textContent = `Sincronizado ✓ · Sala "${state.roomCode}"`;
-
-          renderDailyView();
-          if (state.activeTab === 'stats') renderStatsView();
-        },
-        (error) => {
-          console.error('Error en onSnapshot:', error);
-          el.syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-          el.syncStatus.textContent = 'Modo respaldo local activo';
+          indicator.textContent = "Guardado y sincronizado ✓";
+        } catch (err) {
+          console.error("Error al escribir en Firestore:", err);
+          indicator.textContent = "Guardado local (revisar permisos nube)";
+          showFirebaseAlert(`No se pudo subir a la nube: ${err.message}. Revisá en Firebase > Firestore > Reglas que esté permitido escribir.`);
         }
-      );
-    }
-
-    async function initFirebase() {
-      loadLocalBackup();
-      if (!firebaseConfig) {
-        el.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        el.syncStatus.textContent = `Guardado local activo · "${state.roomCode}"`;
-        renderDailyView();
-        return;
-      }
-
-      try {
-        app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        // Autenticación obligatoria antes de consultar Firestore
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            currentUser = user;
-            subscribeToRoomData();
-          }
-        });
-      } catch (err) {
-        console.error('Error inicializando Firebase:', err);
-        el.syncDot.className = 'w-2 h-2 rounded-full bg-red-500';
-        el.syncStatus.textContent = 'Error de configuración';
+      } else {
+        indicator.textContent = "Guardado en este dispositivo ✓";
       }
     }
 
     // =========================================================================
-    // 5. RENDERIZADO DE LA VISTA DIARIA
+    // RENDERIZADO DE LA INTERFAZ
     // =========================================================================
+    function formatHumanDate(dateStr) {
+      const today = getTodayISO();
+      if (dateStr === today) return "Hoy";
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
     function renderMonthStrip() {
-      const [yearStr, monthStr] = state.selectedDate.split('-');
-      const year = Number(yearStr);
-      const month = Number(monthStr);
-      const daysInMonth = new Date(year, month, 0).getDate();
+      const strip = document.getElementById('month-days-strip');
+      const [y, m] = selectedDate.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      strip.innerHTML = "";
 
-      const monthDateObj = new Date(year, month - 1, 1);
-      el.monthStripLabel.textContent = monthDateObj.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
-
-      const chips = [];
       for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${yearStr}-${monthStr}-${String(d).padStart(2, '0')}`;
-        const entry = state.entries[iso];
-        const isSelected = iso === state.selectedDate;
-        const isMet = entry && entry.met;
-        const isLove = entry && entry.love;
+        const dStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const rec = records[dStr];
+        const isSelected = dStr === selectedDate;
+        const isTogether = rec && rec.together;
+        const hasLove = rec && rec.love;
 
-        let baseClasses = 'shrink-0 w-9 h-11 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition border ';
-        if (isSelected) {
-          baseClasses += 'bg-espresso-900 text-white border-espresso-900 shadow-sm scale-105';
-        } else if (isMet) {
-          baseClasses += 'bg-terracotta-400/15 text-espresso-900 border-terracotta-400/40 hover:bg-terracotta-400/25';
-        } else {
-          baseClasses += 'bg-cream-50 text-espresso-800/60 border-cream-200/70 hover:bg-cream-100';
-        }
-
-        const dotHtml = isLove
-          ? `<span class="w-1.5 h-1.5 rounded-full bg-blush-500 mt-0.5"></span>`
-          : isMet
-            ? `<span class="w-1.5 h-1.5 rounded-full bg-terracotta-500 mt-0.5"></span>`
-            : `<span class="w-1.5 h-1.5 rounded-full bg-transparent mt-0.5"></span>`;
-
-        chips.push(`
-          <button type="button" data-strip-date="${iso}" class="${baseClasses}">
-            <span>${d}</span>
-            ${dotHtml}
-          </button>
-        `);
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = `shrink-0 w-9 h-11 rounded-xl flex flex-col items-center justify-center text-xs font-bold border transition ${
+          isSelected
+            ? 'bg-rose-500 text-white border-rose-500 shadow-sm scale-105'
+            : isTogether
+              ? 'bg-rose-50 text-rose-700 border-rose-200'
+              : 'bg-stone-50 text-stone-500 border-stone-100 hover:bg-stone-100'
+        }`;
+        btn.innerHTML = `
+          <span>${d}</span>
+          <span class="h-1.5 w-1.5 rounded-full mt-0.5 ${
+            hasLove ? (isSelected ? 'bg-white' : 'bg-pink-500') : isTogether ? (isSelected ? 'bg-amber-200' : 'bg-rose-400') : 'bg-transparent'
+          }"></span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedDate = dStr;
+          renderAll();
+        });
+        strip.appendChild(btn);
       }
-      el.monthDaysStrip.innerHTML = chips.join('');
     }
 
-    function renderDailyView() {
-      const entry = getCurrentEntry();
-      const todayISO = getTodayISO();
-      const hasSavedRecord = Boolean(state.entries[state.selectedDate]);
+    function renderLogView() {
+      const data = getDayData(selectedDate);
 
-      // Fecha e indicador de guardado
-      el.datePicker.value = state.selectedDate;
-      el.humanDateLabel.textContent = formatHumanDate(state.selectedDate);
-      if (hasSavedRecord) {
-        el.daySavedBadge.classList.remove('hidden');
-      } else {
-        el.daySavedBadge.classList.add('hidden');
-      }
-
-      if (state.selectedDate !== todayISO) {
-        el.todayBtn.classList.remove('hidden');
-      } else {
-        el.todayBtn.classList.add('hidden');
-      }
-
+      document.getElementById('date-picker').value = selectedDate;
+      document.getElementById('date-human-label').textContent = formatHumanDate(selectedDate);
       renderMonthStrip();
 
-      // Toggle "¿Nos juntamos?"
-      el.toggleMetBtn.setAttribute('aria-checked', String(entry.met));
-      if (entry.met) {
-        el.toggleMetBtn.classList.remove('bg-cream-200');
-        el.toggleMetBtn.classList.add('bg-terracotta-500');
-        el.toggleMetKnob.classList.remove('translate-x-0');
-        el.toggleMetKnob.classList.add('translate-x-7');
-        el.metIconBox.className = 'w-12 h-12 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center transition-colors shadow-sm';
-        el.metSubtitle.textContent = '¡Sí! Qué lindo vernos 💕';
-        el.dateDetailsPanel.classList.remove('hidden');
-        el.notMetPlaceholder.classList.add('hidden');
+      // Interruptor Nos juntamos
+      const toggleBtn = document.getElementById('btn-toggle-together');
+      const toggleKnob = document.getElementById('toggle-knob');
+      const iconBox = document.getElementById('together-icon-box');
+      const subtext = document.getElementById('together-subtext');
+      const details = document.getElementById('together-details');
+
+      toggleBtn.setAttribute('aria-checked', String(data.together));
+      if (data.together) {
+        toggleBtn.classList.remove('bg-stone-200');
+        toggleBtn.classList.add('bg-rose-500');
+        toggleKnob.classList.remove('translate-x-0');
+        toggleKnob.classList.add('translate-x-7');
+        iconBox.className = "w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center transition-colors";
+        subtext.textContent = "¡Qué lindo! Marcá todo lo que compartieron hoy";
+        details.classList.remove('hidden');
       } else {
-        el.toggleMetBtn.classList.add('bg-cream-200');
-        el.toggleMetBtn.classList.remove('bg-terracotta-500');
-        el.toggleMetKnob.classList.add('translate-x-0');
-        el.toggleMetKnob.classList.remove('translate-x-7');
-        el.metIconBox.className = 'w-12 h-12 rounded-2xl bg-cream-100 text-espresso-800/50 flex items-center justify-center transition-colors';
-        el.metSubtitle.textContent = 'Activá el interruptor si nos vimos';
-        el.dateDetailsPanel.classList.add('hidden');
-        el.notMetPlaceholder.classList.remove('hidden');
+        toggleBtn.classList.add('bg-stone-200');
+        toggleBtn.classList.remove('bg-rose-500');
+        toggleKnob.classList.add('translate-x-0');
+        toggleKnob.classList.remove('translate-x-7');
+        iconBox.className = "w-12 h-12 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center transition-colors";
+        subtext.textContent = "Tocá el interruptor para marcar el encuentro";
+        details.classList.add('hidden');
       }
 
       // Comidas
-      const meals = entry.meals || [];
-      el.mealsCountBadge.textContent = `${meals.length} ${meals.length === 1 ? 'comida' : 'comidas'}`;
-      document.querySelectorAll('.meal-chip').forEach((btn) => {
-        const mealKey = btn.dataset.meal;
-        const isSelected = meals.includes(mealKey);
-        if (isSelected) {
-          btn.classList.remove('border-cream-200', 'bg-white');
-          btn.classList.add('border-terracotta-500', 'bg-terracotta-400/10', 'shadow-sm');
+      document.getElementById('meals-count-badge').textContent = `${data.meals.length} elegidas`;
+      document.querySelectorAll('.meal-btn').forEach(btn => {
+        const meal = btn.dataset.meal;
+        const active = data.meals.includes(meal);
+        if (active) {
+          btn.className = "meal-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50 text-amber-900 shadow-sm transition";
         } else {
-          btn.classList.add('border-cream-200', 'bg-white');
-          btn.classList.remove('border-terracotta-500', 'bg-terracotta-400/10', 'shadow-sm');
+          btn.className = "meal-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl border-2 border-stone-100 bg-stone-50/50 text-stone-600 hover:border-amber-200 transition";
         }
       });
 
-      // Hubo Amor
-      if (entry.love) {
-        el.toggleLoveBtn.className = 'px-5 py-3 rounded-2xl font-semibold text-sm border-2 border-blush-500 bg-blush-500 text-white shadow-md transition-all active:scale-95 flex items-center gap-2';
-        el.loveIconBox.className = 'w-12 h-12 rounded-2xl bg-blush-500 text-white flex items-center justify-center transition-all heart-pulse shadow-sm';
-        el.loveBtnText.textContent = '¡Hubo amor!';
+      // Hubo amor
+      const loveBtn = document.getElementById('btn-toggle-love');
+      const loveIcon = document.getElementById('love-icon-wrap');
+      const loveText = document.getElementById('love-status-text');
+      const lovePill = document.getElementById('love-pill');
+      if (data.love) {
+        loveBtn.className = "w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border-2 border-pink-400 bg-gradient-to-r from-rose-100/80 to-pink-100/80 transition";
+        loveIcon.className = "w-11 h-11 rounded-2xl bg-pink-500 text-white flex items-center justify-center shadow-md animate-heart";
+        loveText.textContent = "¡Momento especial registrado!";
+        lovePill.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-500 text-white";
+        lovePill.textContent = "¡Sí! ❤️";
       } else {
-        el.toggleLoveBtn.className = 'px-5 py-3 rounded-2xl font-semibold text-sm border-2 border-blush-200 bg-white text-blush-500 hover:bg-blush-50 transition-all active:scale-95 flex items-center gap-2';
-        el.loveIconBox.className = 'w-12 h-12 rounded-2xl bg-blush-100 text-blush-400 flex items-center justify-center transition-all';
-        el.loveBtnText.textContent = 'Marcar';
+        loveBtn.className = "w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border-2 border-rose-100 bg-rose-50/40 hover:bg-rose-50 transition";
+        loveIcon.className = "w-11 h-11 rounded-2xl bg-white text-rose-300 flex items-center justify-center shadow-sm transition";
+        loveText.textContent = "Tocá para marcar si hubo intimidad";
+        lovePill.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-stone-400 border border-stone-200";
+        lovePill.textContent = "No marcado";
       }
 
-      // Actividades
-      const activities = entry.activities || [];
-      document.querySelectorAll('.quick-act-btn').forEach((btn) => {
-        const actName = btn.dataset.act;
-        if (activities.includes(actName)) {
-          btn.classList.remove('bg-cream-100', 'text-espresso-900');
-          btn.classList.add('bg-espresso-900', 'text-white');
-        } else {
-          btn.classList.add('bg-cream-100', 'text-espresso-900');
-          btn.classList.remove('bg-espresso-900', 'text-white');
-        }
-      });
-
-      el.selectedActivitiesList.innerHTML = '';
-      if (activities.length === 0) {
-        el.selectedActivitiesList.innerHTML = `<p class="text-xs text-espresso-800/40 italic">Todavía no agregaron actividades hoy.</p>`;
-      } else {
-        activities.forEach((act) => {
-          const pill = document.createElement('span');
-          pill.className = 'inline-flex items-center gap-1.5 bg-terracotta-400/15 text-espresso-900 border border-terracotta-400/30 px-3 py-1.5 rounded-xl text-xs font-semibold';
-          pill.innerHTML = `
-            <span>${escapeHTML(act)}</span>
-            <button type="button" data-remove-act="${escapeHTML(act)}" class="hover:text-terracotta-600 p-0.5 rounded-full" aria-label="Quitar">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
-          `;
-          el.selectedActivitiesList.appendChild(pill);
+      // Actividades predefinidas
+      const presetWrap = document.getElementById('preset-activities');
+      presetWrap.innerHTML = "";
+      PRESET_ACTIVITIES.forEach(act => {
+        const isSelected = data.activities.includes(act);
+        const chip = document.createElement('button');
+        chip.type = "button";
+        chip.textContent = act;
+        chip.className = isSelected
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500 text-white shadow-sm transition"
+          : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-rose-50 hover:text-rose-600 transition";
+        chip.addEventListener('click', () => {
+          const current = getDayData(selectedDate);
+          if (current.activities.includes(act)) {
+            current.activities = current.activities.filter(a => a !== act);
+          } else {
+            current.activities.push(act);
+          }
+          persistDay(selectedDate, current);
         });
-      }
-
-      // Nota (solo actualizar si no está siendo editada activamente)
-      if (document.activeElement !== el.dayNoteInput) {
-        el.dayNoteInput.value = entry.note || '';
-      }
-
-      lucide.createIcons();
-    }
-
-    // =========================================================================
-    // 6. RENDERIZADO DE ESTADÍSTICAS E HISTORIAL
-    // =========================================================================
-    function formatMonthName(ymStr) {
-      if (ymStr === 'all') return 'Todo el historial completo';
-      const [y, m] = ymStr.split('-').map(Number);
-      const d = new Date(y, m - 1, 1);
-      const label = d.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
-      return label.charAt(0).toUpperCase() + label.slice(1);
-    }
-
-    function populateExportPeriods() {
-      const monthsSet = new Set([getTodayISO().slice(0, 7), state.selectedStatsMonth]);
-      Object.values(state.entries).forEach((e) => {
-        if (e && e.date && e.date.length >= 7) {
-          monthsSet.add(e.date.slice(0, 7));
-        }
+        presetWrap.appendChild(chip);
       });
-      const sortedMonths = Array.from(monthsSet).sort((a, b) => b.localeCompare(a));
-      const previousVal = el.exportPeriodSelect.value;
 
-      const optionsHtml = sortedMonths.map((ym) => `<option value="${ym}">${formatMonthName(ym)}</option>`).join('') +
-        `<option value="all">📚 Todo el historial completo</option>`;
-      el.exportPeriodSelect.innerHTML = optionsHtml;
+      // Lista de actividades seleccionadas (incluye personalizadas)
+      const selectedWrap = document.getElementById('selected-activities-list');
+      selectedWrap.innerHTML = "";
+      data.activities.forEach(act => {
+        const badge = document.createElement('span');
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900";
+        badge.innerHTML = `${act} <button type="button" class="hover:text-rose-600 font-extrabold ml-1">×</button>`;
+        badge.querySelector('button').addEventListener('click', () => {
+          const current = getDayData(selectedDate);
+          current.activities = current.activities.filter(a => a !== act);
+          persistDay(selectedDate, current);
+        });
+        selectedWrap.appendChild(badge);
+      });
 
-      if (previousVal && (sortedMonths.includes(previousVal) || previousVal === 'all')) {
-        el.exportPeriodSelect.value = previousVal;
-      } else {
-        el.exportPeriodSelect.value = state.selectedStatsMonth;
+      // Nota
+      const noteEl = document.getElementById('day-note');
+      if (document.activeElement !== noteEl) {
+        noteEl.value = data.note || "";
       }
+    }
+
+    function getFilteredRecords() {
+      const filter = document.getElementById('stats-month-select').value;
+      const entries = Object.entries(records)
+        .filter(([_, v]) => v && v.together)
+        .sort((a, b) => b[0].localeCompare(a[0]));
+
+      if (filter === "ALL") return entries;
+      return entries.filter(([dateStr]) => dateStr.startsWith(filter));
+    }
+
+    function populateMonthSelect() {
+      const select = document.getElementById('stats-month-select');
+      const currentVal = select.value;
+      const months = new Set();
+      months.add(selectedDate.slice(0, 7));
+      Object.keys(records).forEach(d => months.add(d.slice(0, 7)));
+
+      const sortedMonths = Array.from(months).sort().reverse();
+      select.innerHTML = `<option value="ALL">Todo el historial</option>`;
+      sortedMonths.forEach(ym => {
+        const [y, m] = ym.split('-').map(Number);
+        const label = new Date(y, m - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+        const opt = document.createElement('option');
+        opt.value = ym;
+        opt.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+        select.appendChild(opt);
+      });
+
+      if (Array.from(select.options).some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function computeBestStreak(sortedDatesAsc) {
+      if (sortedDatesAsc.length === 0) return 0;
+      let best = 1;
+      let current = 1;
+      for (let i = 1; i < sortedDatesAsc.length; i++) {
+        const prev = new Date(sortedDatesAsc[i - 1] + "T00:00:00");
+        const curr = new Date(sortedDatesAsc[i] + "T00:00:00");
+        const diffDays = Math.round((curr - prev) / 86400000);
+        if (diffDays === 1) {
+          current++;
+          if (current > best) best = current;
+        } else if (diffDays > 1) {
+          current = 1;
+        }
+      }
+      return best;
     }
 
     function renderStatsView() {
-      el.statsMonthPicker.value = state.selectedStatsMonth;
-      if (state.statsPeriod === 'month') {
-        el.statsMonthPicker.classList.remove('hidden');
-      } else {
-        el.statsMonthPicker.classList.add('hidden');
-      }
+      populateMonthSelect();
+      const entries = getFilteredRecords();
 
-      populateExportPeriods();
-
-      const allEntries = Object.values(state.entries).filter((e) => e && e.met);
-
-      // Filtrar por período
-      const filteredEntries = state.statsPeriod === 'month'
-        ? allEntries.filter((e) => e.date && e.date.startsWith(state.selectedStatsMonth))
-        : allEntries;
-
-      // KPIs
-      const daysTogether = filteredEntries.length;
       let totalMeals = 0;
       let loveCount = 0;
       const mealCounts = { desayuno: 0, almuerzo: 0, merienda: 0, cena: 0 };
-      const activityFrequency = {};
+      const actCounts = {};
 
-      filteredEntries.forEach((e) => {
-        const meals = e.meals || [];
-        totalMeals += meals.length;
-        meals.forEach((m) => {
-          if (mealCounts[m] !== undefined) mealCounts[m]++;
-        });
-        if (e.love) loveCount++;
-        (e.activities || []).forEach((act) => {
-          activityFrequency[act] = (activityFrequency[act] || 0) + 1;
-        });
-      });
-
-      // Cálculo de mejor racha (sobre todos los registros históricos)
-      const sortedDates = allEntries.map((e) => e.date).sort();
-      let maxStreak = 0;
-      let currentStreak = 0;
-      let prevDate = null;
-
-      sortedDates.forEach((d) => {
-        if (!prevDate) {
-          currentStreak = 1;
-        } else if (shiftDate(prevDate, 1) === d) {
-          currentStreak++;
-        } else {
-          currentStreak = 1;
+      entries.forEach(([_, rec]) => {
+        if (Array.isArray(rec.meals)) {
+          totalMeals += rec.meals.length;
+          rec.meals.forEach(m => {
+            if (mealCounts[m] !== undefined) mealCounts[m]++;
+          });
         }
-        if (currentStreak > maxStreak) maxStreak = currentStreak;
-        prevDate = d;
+        if (rec.love) loveCount++;
+        if (Array.isArray(rec.activities)) {
+          rec.activities.forEach(a => {
+            actCounts[a] = (actCounts[a] || 0) + 1;
+          });
+        }
       });
 
-      el.statDaysTogether.textContent = daysTogether;
-      el.statTotalMeals.textContent = totalMeals;
-      el.statLoveCount.textContent = loveCount;
-      el.statStreak.textContent = maxStreak;
+      const ascDates = entries.map(e => e[0]).sort();
+      const streak = computeBestStreak(ascDates);
 
-      // Desglose de Comidas
-      const mealMeta = [
-        { key: 'desayuno', label: 'Desayunos', emoji: '☕' },
-        { key: 'almuerzo', label: 'Almuerzos', emoji: '🍝' },
-        { key: 'merienda', label: 'Meriendas', emoji: '🥐' },
-        { key: 'cena', label: 'Cenas', emoji: '🍷' },
+      document.getElementById('stat-days-together').textContent = entries.length;
+      document.getElementById('stat-total-meals').textContent = totalMeals;
+      document.getElementById('stat-love-count').textContent = loveCount;
+      document.getElementById('stat-streak').textContent = streak;
+
+      // Desglose comidas
+      const mealLabels = [
+        { key: 'desayuno', label: '🥐 Desayunos' },
+        { key: 'almuerzo', label: '🍝 Almuerzos' },
+        { key: 'merienda', label: '🧉 Meriendas' },
+        { key: 'cena', label: '🍕 Cenas' }
       ];
-      const maxMealVal = Math.max(...Object.values(mealCounts), 1);
+      const mealsWrap = document.getElementById('meals-breakdown');
+      mealsWrap.innerHTML = mealLabels.map(m => `
+        <div class="flex items-center justify-between py-1 border-b border-stone-100 last:border-none">
+          <span class="font-medium text-stone-700">${m.label}</span>
+          <span class="font-bold text-amber-600">${mealCounts[m.key]}</span>
+        </div>
+      `).join('');
 
-      el.mealsBreakdown.innerHTML = mealMeta.map((m) => {
-        const count = mealCounts[m.key];
-        const pct = Math.round((count / maxMealVal) * 100);
-        return `
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs font-semibold">
-              <span>${m.emoji} ${m.label}</span>
-              <span class="text-terracotta-600">${count}</span>
-            </div>
-            <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden">
-              <div class="h-full bg-terracotta-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Top Actividades
-      const sortedActs = Object.entries(activityFrequency).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      // Ranking actividades
+      const actWrap = document.getElementById('activities-ranking');
+      const sortedActs = Object.entries(actCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
       if (sortedActs.length === 0) {
-        el.topActivitiesList.innerHTML = `<p class="text-xs text-espresso-800/50 italic">Aún no hay actividades registradas en este período.</p>`;
+        actWrap.innerHTML = `<p class="text-xs text-stone-400">Todavía no hay actividades cargadas en este período.</p>`;
       } else {
-        el.topActivitiesList.innerHTML = sortedActs.map(([name, count], idx) => `
-          <div class="flex items-center justify-between bg-cream-50 border border-cream-200/80 px-3.5 py-2.5 rounded-2xl">
-            <div class="flex items-center gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-cream-200 text-espresso-900 text-xs font-bold flex items-center justify-center">${idx + 1}</span>
-              <span class="text-xs font-semibold text-espresso-900">${escapeHTML(name)}</span>
-            </div>
-            <span class="text-xs font-bold text-terracotta-600 bg-terracotta-400/10 px-2.5 py-0.5 rounded-full">${count}x</span>
+        actWrap.innerHTML = sortedActs.map(([name, count]) => `
+          <div class="flex items-center justify-between py-1 border-b border-stone-100 last:border-none">
+            <span class="font-medium text-stone-700 truncate pr-2">${name}</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-600">${count}x</span>
           </div>
         `).join('');
       }
 
-      // Bitácora Cronológica
-      let timelineEntries = [...filteredEntries].sort((a, b) => b.date.localeCompare(a.date));
-      if (state.historyFilter === 'love') {
-        timelineEntries = timelineEntries.filter((e) => e.love);
-      } else if (state.historyFilter === 'meals') {
-        timelineEntries = timelineEntries.filter((e) => (e.meals || []).length > 0);
-      } else if (state.historyFilter === 'notes') {
-        timelineEntries = timelineEntries.filter((e) => e.note && e.note.trim().length > 0);
-      }
-
-      if (state.historySearch.trim()) {
-        const q = state.historySearch.trim().toLowerCase();
-        timelineEntries = timelineEntries.filter((e) => {
-          const inNote = (e.note || '').toLowerCase().includes(q);
-          const inActs = (e.activities || []).some((a) => a.toLowerCase().includes(q));
-          const inDate = (e.date || '').includes(q);
-          return inNote || inActs || inDate;
-        });
-      }
-
-      if (timelineEntries.length === 0) {
-        el.historyTimeline.innerHTML = `
-          <div class="text-center py-8 text-xs text-espresso-800/50">
-            No hay encuentros registrados con este filtro.
-          </div>
-        `;
+      // Historial cronológico
+      const histWrap = document.getElementById('history-list');
+      if (entries.length === 0) {
+        histWrap.innerHTML = `<p class="text-xs text-stone-400 py-4 text-center">No hay encuentros registrados en este período.</p>`;
       } else {
-        const mealNamesMap = { desayuno: '☕ Desayuno', almuerzo: '🍝 Almuerzo', merienda: '🥐 Merienda', cena: '🍷 Cena' };
-        el.historyTimeline.innerHTML = timelineEntries.map((e) => {
-          const mealsBadges = (e.meals || []).map((m) => `<span class="bg-cream-100 text-espresso-900 px-2.5 py-1 rounded-lg text-xs font-medium">${mealNamesMap[m] || m}</span>`).join('');
-          const actBadges = (e.activities || []).map((a) => `<span class="bg-terracotta-400/10 text-terracotta-600 px-2.5 py-1 rounded-lg text-xs font-medium">${escapeHTML(a)}</span>`).join('');
-          const loveBadge = e.love ? `<span class="bg-blush-100 text-blush-500 px-2.5 py-1 rounded-lg text-xs font-bold">❤️ Hubo amor</span>` : '';
-
+        histWrap.innerHTML = entries.map(([dStr, rec]) => {
+          const mealsText = rec.meals && rec.meals.length ? rec.meals.join(', ') : 'Sin comidas marcadas';
+          const actsText = rec.activities && rec.activities.length ? rec.activities.join(' · ') : '';
           return `
-            <div class="bg-white border border-cream-200 rounded-2xl p-4 space-y-2.5 hover:border-terracotta-400/50 transition">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-serif font-bold text-sm text-espresso-900 capitalize">${formatHumanDate(e.date)} <span class="font-sans text-xs font-normal text-espresso-800/50">(${e.date})</span></span>
-                <button type="button" data-jump-date="${e.date}" class="text-xs font-semibold text-terracotta-600 hover:underline flex items-center gap-1">
-                  Editar <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                </button>
+            <div class="p-3.5 rounded-2xl border border-stone-100 bg-stone-50/50 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-600 capitalize">${formatHumanDate(dStr)} (${dStr})</span>
+                ${rec.love ? '<span class="text-xs font-bold text-pink-600">❤️ Hubo amor</span>' : ''}
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${loveBadge}
-                ${mealsBadges}
-                ${actBadges}
-              </div>
-              ${e.note ? `<p class="text-xs text-espresso-800/80 bg-cream-50 p-3 rounded-xl border border-cream-200/60 italic">"${escapeHTML(e.note)}"</p>` : ''}
+              <p class="text-xs text-stone-600"><strong>Comidas:</strong> ${mealsText}</p>
+              ${actsText ? `<p class="text-xs text-stone-600"><strong>Planes:</strong> ${actsText}</p>` : ''}
+              ${rec.note ? `<p class="text-xs italic text-stone-500 pt-1">"${rec.note}"</p>` : ''}
             </div>
           `;
         }).join('');
       }
-
-      lucide.createIcons();
     }
 
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function renderAll() {
+      renderLogView();
+      renderStatsView();
+      if (window.lucide) window.lucide.createIcons();
     }
 
     // =========================================================================
-    // 6.5. EXPORTACIÓN Y DESCARGA DE DATOS (CSV, TXT, JSON)
+    // DESCARGA DE ARCHIVOS (CSV, TXT, JSON)
     // =========================================================================
-    function triggerFileDownload(content, filename, mimeType) {
+    function downloadFile(filename, content, mimeType) {
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1233,371 +730,256 @@
       URL.revokeObjectURL(url);
     }
 
-    function getEntriesForExport(periodVal) {
-      const all = Object.values(state.entries).filter((e) => e && e.date);
-      const filtered = periodVal === 'all'
-        ? all
-        : all.filter((e) => e.date.startsWith(periodVal));
-      return filtered.sort((a, b) => a.date.localeCompare(b.date));
-    }
-
-    function exportPeriodToCSV() {
-      const periodVal = el.exportPeriodSelect.value;
-      const entries = getEntriesForExport(periodVal);
-      if (entries.length === 0) {
-        showToast('No hay registros guardados en ese período', '📭');
-        return;
-      }
-
-      const headers = [
-        'Fecha',
-        'Día de la semana',
-        'Nos juntamos',
-        'Desayuno',
-        'Almuerzo',
-        'Merienda',
-        'Cena',
-        'Hubo amor',
-        'Actividades',
-        'Notas'
-      ];
-
-      const escapeCSV = (val) => {
-        const s = String(val ?? '').replace(/"/g, '""');
-        return `"${s}"`;
-      };
-
-      const rows = entries.map((e) => {
-        const [y, m, d] = e.date.split('-').map(Number);
-        const weekday = new Date(y, m - 1, d).toLocaleDateString('es-AR', { weekday: 'long' });
-        const meals = e.meals || [];
+    function exportCSV() {
+      const filter = document.getElementById('stats-month-select').value;
+      const entries = getFilteredRecords().reverse();
+      const headers = ["Fecha", "Nos juntamos", "Desayuno", "Almuerzo", "Merienda", "Cena", "Hubo amor", "Actividades", "Nota"];
+      const rows = entries.map(([dStr, r]) => {
+        const meals = r.meals || [];
         return [
-          escapeCSV(e.date),
-          escapeCSV(weekday),
-          escapeCSV(e.met ? 'Sí' : 'No'),
-          escapeCSV(meals.includes('desayuno') ? 'Sí' : 'No'),
-          escapeCSV(meals.includes('almuerzo') ? 'Sí' : 'No'),
-          escapeCSV(meals.includes('merienda') ? 'Sí' : 'No'),
-          escapeCSV(meals.includes('cena') ? 'Sí' : 'No'),
-          escapeCSV(e.love ? 'Sí' : 'No'),
-          escapeCSV((e.activities || []).join(' | ')),
-          escapeCSV(e.note || '')
-        ].join(';');
+          dStr,
+          r.together ? "Sí" : "No",
+          meals.includes("desayuno") ? "Sí" : "No",
+          meals.includes("almuerzo") ? "Sí" : "No",
+          meals.includes("merienda") ? "Sí" : "No",
+          meals.includes("cena") ? "Sí" : "No",
+          r.love ? "Sí" : "No",
+          `"${(r.activities || []).join('; ').replace(/"/g, '""')}"`,
+          `"${(r.note || "").replace(/"/g, '""')}"`
+        ].join(",");
       });
-
-      // BOM UTF-8 (\uFEFF) para que Excel abra bien tildes y eñes
-      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
-      const fileLabel = periodVal === 'all' ? 'historico-completo' : periodVal;
-      triggerFileDownload(csvContent, `nuestro-diario-${fileLabel}.csv`, 'text/csv;charset=utf-8;');
-      showToast('Planilla Excel (.csv) descargada', '📊');
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      downloadFile(`nuestro-diario-${filter}.csv`, csvContent, "text/csv;charset=utf-8;");
     }
 
-    function exportPeriodToTXT() {
-      const periodVal = el.exportPeriodSelect.value;
-      const entries = getEntriesForExport(periodVal).filter((e) => e.met);
-      if (entries.length === 0) {
-        showToast('No hay encuentros marcados en ese período', '📭');
-        return;
-      }
-
-      const title = formatMonthName(periodVal);
-      const totalMeals = entries.reduce((acc, e) => acc + (e.meals || []).length, 0);
-      const totalLove = entries.filter((e) => e.love).length;
-      const mealLabels = { desayuno: 'Desayuno', almuerzo: 'Almuerzo', merienda: 'Merienda', cena: 'Cena' };
-
-      const lines = [
-        '====================================================',
-        `❤️ NUESTRO DIARIO — ${title.toUpperCase()}`,
-        '====================================================',
-        `• Días que nos juntamos: ${entries.length}`,
-        `• Comidas compartidas: ${totalMeals}`,
-        `• Veces que hubo amor: ${totalLove}`,
-        '----------------------------------------------------',
-        ''
-      ];
-
-      entries.forEach((e) => {
-        const [y, m, d] = e.date.split('-').map(Number);
-        const datePretty = new Date(y, m - 1, d).toLocaleDateString('es-AR', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
-        lines.push(`📅 ${datePretty} (${e.date})`);
-        if ((e.meals || []).length > 0) {
-          lines.push(`   🍽️ Comidas: ${e.meals.map((k) => mealLabels[k] || k).join(', ')}`);
-        }
-        if (e.love) {
-          lines.push('   ❤️ Hubo amor');
-        }
-        if ((e.activities || []).length > 0) {
-          lines.push(`   ✨ Actividades: ${e.activities.join(', ')}`);
-        }
-        if (e.note && e.note.trim()) {
-          lines.push(`   📝 Nota: "${e.note.trim()}"`);
-        }
-        lines.push('');
+    function exportTXT() {
+      const filter = document.getElementById('stats-month-select').value;
+      const entries = getFilteredRecords().reverse();
+      let txt = `NUESTRO DIARIO - RESUMEN (${filter})\n`;
+      txt += `========================================\n\n`;
+      entries.forEach(([dStr, r]) => {
+        txt += `📅 ${dStr} (${formatHumanDate(dStr)})\n`;
+        txt += `   • Comidas: ${(r.meals || []).join(', ') || 'Ninguna'}\n`;
+        txt += `   • Hubo amor: ${r.love ? 'Sí ❤️' : 'No'}\n`;
+        if (r.activities && r.activities.length) txt += `   • Actividades: ${r.activities.join(', ')}\n`;
+        if (r.note) txt += `   • Nota: ${r.note}\n`;
+        txt += `\n`;
       });
-
-      const fileLabel = periodVal === 'all' ? 'historico-completo' : periodVal;
-      triggerFileDownload(lines.join('\n'), `nuestro-diario-${fileLabel}.txt`, 'text/plain;charset=utf-8;');
-      showToast('Diario resumen (.txt) descargado', '📖');
+      downloadFile(`nuestro-diario-${filter}.txt`, txt, "text/plain;charset=utf-8;");
     }
 
-    function exportBackupJSON() {
-      const payload = {
-        app: 'Nuestro Diario - Tracker de Pareja',
-        roomCode: state.roomCode,
-        exportedAt: new Date().toISOString(),
-        entries: state.entries
-      };
-      triggerFileDownload(
-        JSON.stringify(payload, null, 2),
-        `respaldo-nuestro-diario-${getTodayISO()}.json`,
-        'application/json;charset=utf-8;'
-      );
-      showToast('Copia de seguridad (.json) descargada', '💾');
-    }
-
-    function importBackupJSON(file) {
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          const importedEntries = parsed.entries || parsed;
-          if (!importedEntries || typeof importedEntries !== 'object') {
-            showToast('Archivo de respaldo no válido', '⚠️');
-            return;
-          }
-          let count = 0;
-          for (const [dateKey, entryObj] of Object.entries(importedEntries)) {
-            if (entryObj && entryObj.date) {
-              await saveEntryToCloud(entryObj);
-              count++;
-            }
-          }
-          showToast(`Se restauraron ${count} días correctamente`, '✅');
-        } catch (err) {
-          console.error(err);
-          showToast('Error al leer el archivo .json', '⚠️');
-        }
-      };
-      reader.readAsText(file);
+    function exportJSON() {
+      const filter = document.getElementById('stats-month-select').value;
+      const entries = Object.fromEntries(getFilteredRecords());
+      downloadFile(`respaldo-pareja-${filter}.json`, JSON.stringify(entries, null, 2), "application/json");
     }
 
     // =========================================================================
-    // 7. EVENT LISTENERS E INTERACCIONES
+    // EVENTOS DE BOTONES (Conectados de inmediato al cargar)
     // =========================================================================
     function bindEvents() {
-      // Navegación de Pestañas
-      el.tabDaily.addEventListener('click', () => {
-        state.activeTab = 'daily';
-        el.tabDaily.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-espresso-900 shadow-sm';
-        el.tabStats.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-espresso-800/70 hover:text-espresso-900';
-        el.viewDaily.classList.remove('hidden');
-        el.viewStats.classList.add('hidden');
-        renderDailyView();
+      // Pestañas
+      const btnLog = document.getElementById('btn-tab-log');
+      const btnStats = document.getElementById('btn-tab-stats');
+      const viewLog = document.getElementById('view-log');
+      const viewStats = document.getElementById('view-stats');
+
+      btnLog.addEventListener('click', () => {
+        viewLog.classList.remove('hidden');
+        viewStats.classList.add('hidden');
+        btnLog.className = "px-3.5 py-2 rounded-xl text-sm font-semibold bg-rose-500 text-white shadow-sm transition";
+        btnStats.className = "px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-600 hover:bg-rose-50 transition";
       });
 
-      el.tabStats.addEventListener('click', () => {
-        state.activeTab = 'stats';
-        el.tabStats.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-white text-espresso-900 shadow-sm';
-        el.tabDaily.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-espresso-800/70 hover:text-espresso-900';
-        el.viewStats.classList.remove('hidden');
-        el.viewDaily.classList.add('hidden');
+      btnStats.addEventListener('click', () => {
+        viewStats.classList.remove('hidden');
+        viewLog.classList.add('hidden');
+        btnStats.className = "px-3.5 py-2 rounded-xl text-sm font-semibold bg-rose-500 text-white shadow-sm transition";
+        btnLog.className = "px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-600 hover:bg-rose-50 transition";
         renderStatsView();
       });
 
-      // Selector y flechas de fecha
-      el.datePicker.addEventListener('change', (e) => {
+      // Código de pareja
+      const codeInput = document.getElementById('couple-code-input');
+      codeInput.value = coupleCode;
+      document.getElementById('btn-connect-code').addEventListener('click', () => {
+        const val = codeInput.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        if (!val) return;
+        coupleCode = val;
+        localStorage.setItem('nd_couple_code', coupleCode);
+        loadLocalRecords();
+        renderAll();
+        subscribeToCloud();
+      });
+
+      // Navegación de fechas
+      document.getElementById('date-picker').addEventListener('change', (e) => {
         if (e.target.value) {
-          state.selectedDate = e.target.value;
-          renderDailyView();
+          selectedDate = e.target.value;
+          renderAll();
         }
       });
 
-      el.monthDaysStrip.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-strip-date]');
-        if (!btn) return;
-        state.selectedDate = btn.dataset.stripDate;
-        renderDailyView();
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        const [y, m, d] = selectedDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d - 1);
+        selectedDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        renderAll();
       });
 
-      el.prevDayBtn.addEventListener('click', () => {
-        state.selectedDate = shiftDate(state.selectedDate, -1);
-        renderDailyView();
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        const [y, m, d] = selectedDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + 1);
+        selectedDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        renderAll();
       });
 
-      el.nextDayBtn.addEventListener('click', () => {
-        state.selectedDate = shiftDate(state.selectedDate, 1);
-        renderDailyView();
+      // Toggle Nos juntamos
+      document.getElementById('btn-toggle-together').addEventListener('click', () => {
+        const current = getDayData(selectedDate);
+        current.together = !current.together;
+        persistDay(selectedDate, current);
       });
 
-      el.todayBtn.addEventListener('click', () => {
-        state.selectedDate = getTodayISO();
-        renderDailyView();
-      });
-
-      // Toggle "¿Nos juntamos?"
-      el.toggleMetBtn.addEventListener('click', () => {
-        const entry = { ...getCurrentEntry() };
-        entry.met = !entry.met;
-        saveEntryToCloud(entry);
-        showToast(entry.met ? '¡Encuentro registrado!' : 'Encuentro desmarcado', entry.met ? '🥰' : '📅');
-      });
-
-      // Chips de Comidas
-      document.querySelectorAll('.meal-chip').forEach((btn) => {
+      // Botones de comidas
+      document.querySelectorAll('.meal-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const meal = btn.dataset.meal;
-          const entry = { ...getCurrentEntry() };
-          const meals = new Set(entry.meals || []);
-          if (meals.has(meal)) {
-            meals.delete(meal);
+          const current = getDayData(selectedDate);
+          current.together = true;
+          if (current.meals.includes(meal)) {
+            current.meals = current.meals.filter(m => m !== meal);
           } else {
-            meals.add(meal);
+            current.meals.push(meal);
           }
-          entry.meals = Array.from(meals);
-          saveEntryToCloud(entry);
+          persistDay(selectedDate, current);
         });
       });
 
-      // Toggle "Hubo amor"
-      el.toggleLoveBtn.addEventListener('click', () => {
-        const entry = { ...getCurrentEntry() };
-        entry.love = !entry.love;
-        saveEntryToCloud(entry);
-        if (entry.love) showToast('Momento especial guardado', '❤️');
+      // Toggle Hubo amor
+      document.getElementById('btn-toggle-love').addEventListener('click', () => {
+        const current = getDayData(selectedDate);
+        current.together = true;
+        current.love = !current.love;
+        persistDay(selectedDate, current);
       });
 
-      // Etiquetas Rápidas de Actividades
-      document.querySelectorAll('.quick-act-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const act = btn.dataset.act;
-          const entry = { ...getCurrentEntry() };
-      // Guardar Nota (con autoguardado tras pausa de escritura + botón manual)
-      let noteDebounceTimer = null;
-      el.dayNoteInput.addEventListener('input', () => {
-        clearTimeout(noteDebounceTimer);
-        noteDebounceTimer = setTimeout(() => {
-          const entry = { ...getCurrentEntry() };
-          entry.note = el.dayNoteInput.value.trim();
-          saveEntryToCloud(entry);
-        }, 900);
-      });
-
-      el.saveNoteBtn.addEventListener('click', () => {
-        clearTimeout(noteDebounceTimer);
-        const entry = { ...getCurrentEntry() };
-        entry.note = el.dayNoteInput.value.trim();
-        saveEntryToCloud(entry);
-        showToast('Recuerdo guardado', '📝');
-      });
-
-      // Código de Sala Compartido
-      el.roomInput.value = state.roomCode;
-      el.joinRoomBtn.addEventListener('click', () => {
-        const cleaned = sanitizeRoomCode(el.roomInput.value);
-        state.roomCode = cleaned;
-        el.roomInput.value = cleaned;
-        localStorage.setItem('couple_room_code', cleaned);
-        subscribeToRoomData();
-        showToast(`Conectados a "${cleaned}"`, '🔑');
-      });
-
-      // Filtros de Estadísticas
-      el.filterMonthBtn.addEventListener('click', () => {
-        state.statsPeriod = 'month';
-        el.filterMonthBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-sm transition';
-        el.filterAllBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-espresso-800/70 hover:text-espresso-900 transition';
-        renderStatsView();
-      });
-
-      el.filterAllBtn.addEventListener('click', () => {
-        state.statsPeriod = 'all';
-        el.filterAllBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-sm transition';
-        el.filterMonthBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-espresso-800/70 hover:text-espresso-900 transition';
-        renderStatsView();
-      });
-
-      el.statsMonthPicker.addEventListener('change', (e) => {
-        if (e.target.value) {
-          state.selectedStatsMonth = e.target.value;
-          el.exportPeriodSelect.value = e.target.value;
-          renderStatsView();
+      // Actividad personalizada
+      const customInput = document.getElementById('custom-activity-input');
+      const addCustomActivity = () => {
+        const text = customInput.value.trim();
+        if (!text) return;
+        const current = getDayData(selectedDate);
+        current.together = true;
+        if (!current.activities.includes(text)) {
+          current.activities.push(text);
+        }
+        customInput.value = "";
+        persistDay(selectedDate, current);
+      };
+      document.getElementById('btn-add-activity').addEventListener('click', addCustomActivity);
+      customInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomActivity();
         }
       });
 
-      // Botones de Exportación y Respaldo
-      el.exportCsvBtn.addEventListener('click', exportPeriodToCSV);
-      el.exportTxtBtn.addEventListener('click', exportPeriodToTXT);
-      el.exportJsonBtn.addEventListener('click', exportBackupJSON);
-      el.importJsonInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          importBackupJSON(e.target.files[0]);
-          e.target.value = '';
-        }
+      // Nota con autoguardado
+      document.getElementById('day-note').addEventListener('input', (e) => {
+        clearTimeout(noteSaveTimer);
+        noteSaveTimer = setTimeout(() => {
+          const current = getDayData(selectedDate);
+          current.note = e.target.value;
+          persistDay(selectedDate, current);
+        }, 500);
       });
 
-      el.historyFilterSelect.addEventListener('change', (e) => {
-        state.historyFilter = e.target.value;
-        renderStatsView();
+      // Limpiar día
+      document.getElementById('btn-clear-day').addEventListener('click', () => {
+        persistDay(selectedDate, getEmptyDay());
       });
 
-      el.historySearchInput.addEventListener('input', (e) => {
-        state.historySearch = e.target.value;
-        renderStatsView();
-      });
-
-      // Saltar a editar desde el historial
-      el.historyTimeline.addEventListener('click', (e) => {
-        const jumpBtn = e.target.closest('[data-jump-date]');
-        if (!jumpBtn) return;
-        state.selectedDate = jumpBtn.dataset.jumpDate;
-        el.tabDaily.click();
-      });
-
-      // Modal Configuración GitHub
-      el.openSetupBtn.addEventListener('click', () => {
-        el.customFirebaseInput.value = localStorage.getItem('couple_tracker_fb_config') || '';
-        el.setupModal.classList.remove('hidden');
-        el.setupModal.classList.add('flex');
-      });
-
-      el.closeSetupBtn.addEventListener('click', () => {
-        el.setupModal.classList.add('hidden');
-        el.setupModal.classList.remove('flex');
-      });
-
-      el.saveFirebaseBtn.addEventListener('click', () => {
-        const raw = el.customFirebaseInput.value.trim();
-        if (!raw) {
-          localStorage.removeItem('couple_tracker_fb_config');
-          showToast('Configuración borrada. Recargando...', '🔄');
-          setTimeout(() => location.reload(), 800);
-          return;
-        }
-        try {
-          JSON.parse(raw);
-          localStorage.setItem('couple_tracker_fb_config', raw);
-          showToast('Configuración guardada. Conectando...', '☁️');
-          setTimeout(() => location.reload(), 800);
-        } catch (err) {
-          showToast('El formato JSON no es válido', '⚠️');
-        }
-      });
+      // Filtros y exportaciones
+      document.getElementById('stats-month-select').addEventListener('change', renderStatsView);
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-export-txt').addEventListener('click', exportTXT);
+      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
     }
 
     // =========================================================================
-    // 8. ARRANQUE DE LA APLICACIÓN
+    // CONEXIÓN EN SEGUNDO PLANO CON FIREBASE
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      bindEvents();
-      renderDailyView();
-      initFirebase();
-    });
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      label.textContent = text;
+      if (state === 'ok') {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        label.className = "text-emerald-700 font-semibold";
+      } else if (state === 'warn') {
+        dot.className = "w-2 h-2 rounded-full bg-amber-500";
+        label.className = "text-amber-700 font-medium";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        label.className = "text-amber-600 font-medium";
+      }
+    }
+
+    function showFirebaseAlert(msg) {
+      const box = document.getElementById('firebase-alert');
+      document.getElementById('firebase-alert-text').textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function subscribeToCloud() {
+      if (!db || !currentUser) return;
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+      setSyncStatus('loading', `Sincronizando (${coupleCode})...`);
+      const colRef = collection(db, "parejas", coupleCode, "dias");
+
+      unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
+        snapshot.forEach((docSnap) => {
+          records[docSnap.id] = docSnap.data();
+        });
+        saveLocalRecords();
+        renderAll();
+        setSyncStatus('ok', `Sincronizado (${coupleCode})`);
+        document.getElementById('firebase-alert').classList.add('hidden');
+      }, (error) => {
+        console.error("Error en listener de Firestore:", error);
+        setSyncStatus('warn', 'Modo local (revisar reglas nube)');
+        showFirebaseAlert(`Firebase bloqueó la lectura (${error.code}). En Firebase > Firestore > Reglas poné: allow read, write: if request.auth != null;`);
+      });
+    }
+
+    async function initFirebaseBackground() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            currentUser = user;
+            subscribeToCloud();
+          }
+        });
+
+        await signInAnonymously(auth);
+      } catch (err) {
+        console.error("Error inicializando Firebase:", err);
+        setSyncStatus('warn', 'Modo local activo');
+        showFirebaseAlert(`No se pudo conectar a Firebase (${err.code || err.message}). Revisá en Authentication > Settings > Authorized domains que esté agregado tu dominio de GitHub.`);
+      }
+    }
+
+    // Arrancar la interfaz inmediatamente sin esperar a Firebase
+    loadLocalRecords();
+    bindEvents();
+    renderAll();
+    initFirebaseBackground();
   </script>
 </body>
 </html>
