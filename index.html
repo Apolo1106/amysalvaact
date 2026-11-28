@@ -186,7 +186,12 @@
           </button>
 
           <div class="flex flex-col items-center text-center">
-            <span id="human-date-label" class="font-serif text-xl sm:text-2xl font-bold text-espresso-900 capitalize">Hoy</span>
+            <div class="flex items-center gap-2">
+              <span id="human-date-label" class="font-serif text-xl sm:text-2xl font-bold text-espresso-900 capitalize">Hoy</span>
+              <span id="day-saved-badge" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                <i data-lucide="check-circle-2" class="w-3 h-3"></i> Guardado
+              </span>
+            </div>
             <div class="flex items-center gap-2 mt-1">
               <input id="date-picker" type="date" class="bg-cream-100/80 border border-cream-200 rounded-xl px-3 py-1 text-xs font-semibold text-espresso-800 focus:outline-none focus:ring-2 focus:ring-terracotta-400 cursor-pointer" />
               <button id="today-btn" class="hidden text-xs font-semibold text-terracotta-600 hover:underline px-2 py-1">
@@ -198,6 +203,20 @@
           <button id="next-day-btn" class="p-3 rounded-2xl bg-cream-100 hover:bg-cream-200 text-espresso-900 transition active:scale-95" aria-label="Día siguiente">
             <i data-lucide="chevron-right" class="w-5 h-5"></i>
           </button>
+        </div>
+
+        <!-- Mini Tira Visual del Mes (Indicador de días con registros) -->
+        <div class="mt-4 pt-3 border-t border-cream-200/70">
+          <div class="flex items-center justify-between text-[11px] text-espresso-800/60 mb-2">
+            <span id="month-strip-label" class="font-semibold capitalize">Días del mes</span>
+            <span class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-terracotta-500"></span> Juntos</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blush-500"></span> Amor</span>
+            </span>
+          </div>
+          <div id="month-days-strip" class="flex gap-1.5 overflow-x-auto pb-1.5">
+            <!-- Se genera dinámicamente -->
+          </div>
         </div>
       </section>
 
@@ -328,8 +347,9 @@
           </div>
           <textarea id="day-note-input" rows="3" placeholder="Escribí algún detalle lindo, dónde fueron o algo gracioso que pasó..."
             class="w-full bg-cream-50 border border-cream-200 rounded-2xl p-3.5 text-sm text-espresso-900 placeholder:text-espresso-800/40 focus:outline-none focus:ring-2 focus:ring-terracotta-400 resize-none"></textarea>
-          <div class="flex justify-end">
-            <button id="save-note-btn" type="button" class="bg-espresso-900 hover:bg-espresso-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="note-autosave-hint" class="text-[11px] text-espresso-800/50">Se guarda automáticamente al escribir o tocar el botón</span>
+            <button id="save-note-btn" type="button" class="bg-espresso-900 hover:bg-espresso-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shrink-0">
               <i data-lucide="check" class="w-3.5 h-3.5"></i>
               Guardar nota
             </button>
@@ -354,19 +374,22 @@
     <!-- ========================================================= -->
     <div id="view-stats" class="hidden space-y-6">
 
-      <!-- Filtro de Período -->
+      <!-- Filtro de Período (Mes específico o Histórico Total) -->
       <div class="flex flex-wrap items-center justify-between gap-3 glass-card rounded-3xl p-4">
         <h2 class="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
           <i data-lucide="bar-chart-3" class="w-5 h-5 text-terracotta-500"></i>
           Resumen de Pareja
         </h2>
-        <div class="flex bg-cream-100 p-1 rounded-xl border border-cream-200">
-          <button id="filter-month-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-sm transition">
-            Este Mes
-          </button>
-          <button id="filter-all-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-espresso-800/70 hover:text-espresso-900 transition">
-            Histórico Total
-          </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex bg-cream-100 p-1 rounded-xl border border-cream-200">
+            <button id="filter-month-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-sm transition">
+              Por Mes
+            </button>
+            <button id="filter-all-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-espresso-800/70 hover:text-espresso-900 transition">
+              Histórico Total
+            </button>
+          </div>
+          <input id="stats-month-picker" type="month" class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-400 cursor-pointer" />
         </div>
       </div>
 
@@ -430,6 +453,52 @@
         </section>
       </div>
 
+      <!-- NUEVO: Módulo de Exportación y Descarga Mensual -->
+      <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 bg-gradient-to-br from-white via-cream-50 to-cream-100/70 border border-terracotta-400/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
+              <i data-lucide="download" class="w-5 h-5 text-terracotta-500"></i>
+              Descargar y Guardar Recuerdos del Mes
+            </h3>
+            <p class="text-xs text-espresso-800/70 mt-0.5">Exportá tus registros para abrir en Excel, guardar un diario en texto o hacer respaldo.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="export-period-select" class="text-xs font-semibold text-espresso-800/70 shrink-0">Período:</label>
+            <select id="export-period-select" class="bg-white border border-cream-200 rounded-xl px-3 py-2 text-xs font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-400">
+              <!-- Opciones generadas dinámicamente por mes + Todo el historial -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <!-- Botón CSV / Excel -->
+          <button id="export-csv-btn" type="button" class="flex items-center justify-center gap-2.5 bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-xs sm:text-sm px-4 py-3.5 rounded-2xl shadow-sm transition active:scale-95">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+            <span>Planilla Excel (.csv)</span>
+          </button>
+
+          <!-- Botón Diario TXT -->
+          <button id="export-txt-btn" type="button" class="flex items-center justify-center gap-2.5 bg-espresso-900 hover:bg-espresso-800 text-white font-semibold text-xs sm:text-sm px-4 py-3.5 rounded-2xl shadow-sm transition active:scale-95">
+            <i data-lucide="book-heart" class="w-4 h-4 shrink-0"></i>
+            <span>Diario Resumen (.txt)</span>
+          </button>
+
+          <!-- Botón Respaldo JSON + Importar -->
+          <div class="flex gap-2">
+            <button id="export-json-btn" type="button" title="Descargar copia de seguridad completa" class="flex-1 flex items-center justify-center gap-2 bg-white hover:bg-cream-100 text-espresso-900 border border-cream-200 font-semibold text-xs px-3 py-3.5 rounded-2xl transition active:scale-95">
+              <i data-lucide="database-backup" class="w-4 h-4 text-terracotta-500 shrink-0"></i>
+              <span>Respaldo (.json)</span>
+            </button>
+            <label title="Restaurar respaldo .json" class="flex items-center justify-center bg-white hover:bg-cream-100 text-espresso-900 border border-cream-200 font-semibold text-xs px-3.5 py-3.5 rounded-2xl transition cursor-pointer active:scale-95">
+              <i data-lucide="upload" class="w-4 h-4 text-espresso-800"></i>
+              <input id="import-json-input" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+
       <!-- Historial Cronológico -->
       <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -437,12 +506,18 @@
             <i data-lucide="history" class="w-5 h-5 text-terracotta-500"></i>
             Bitácora de Recuerdos
           </h3>
-          <select id="history-filter-select" class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-espresso-900 focus:outline-none">
-            <option value="all">Todos los encuentros</option>
-            <option value="love">Con amor ❤️</option>
-            <option value="meals">Con comidas 🍝</option>
-            <option value="notes">Con notas escritas 📝</option>
-          </select>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-espresso-800/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="history-search-input" type="text" placeholder="Buscar nota o actividad..." class="bg-cream-50 border border-cream-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-espresso-900 placeholder:text-espresso-800/40 focus:outline-none focus:ring-2 focus:ring-terracotta-400 w-44 sm:w-52" />
+            </div>
+            <select id="history-filter-select" class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-espresso-900 focus:outline-none">
+              <option value="all">Todos los encuentros</option>
+              <option value="love">Con amor ❤️</option>
+              <option value="meals">Con comidas 🍝</option>
+              <option value="notes">Con notas escritas 📝</option>
+            </select>
+          </div>
         </div>
 
         <div id="history-timeline" class="space-y-3">
@@ -508,7 +583,9 @@
       entries: {}, // Mapa { "YYYY-MM-DD": { met, meals, love, activities, note, updatedAt } }
       activeTab: 'daily',
       statsPeriod: 'month', // 'month' | 'all'
-      historyFilter: 'all'
+      selectedStatsMonth: getTodayISO().slice(0, 7), // 'YYYY-MM'
+      historyFilter: 'all',
+      historySearch: ''
     };
 
     // Referencias DOM
@@ -523,9 +600,12 @@
       viewStats: document.getElementById('view-stats'),
       datePicker: document.getElementById('date-picker'),
       humanDateLabel: document.getElementById('human-date-label'),
+      daySavedBadge: document.getElementById('day-saved-badge'),
       todayBtn: document.getElementById('today-btn'),
       prevDayBtn: document.getElementById('prev-day-btn'),
       nextDayBtn: document.getElementById('next-day-btn'),
+      monthStripLabel: document.getElementById('month-strip-label'),
+      monthDaysStrip: document.getElementById('month-days-strip'),
       toggleMetBtn: document.getElementById('toggle-met-btn'),
       toggleMetKnob: document.getElementById('toggle-met-knob'),
       metIconBox: document.getElementById('met-icon-box'),
@@ -544,12 +624,19 @@
       // Stats
       filterMonthBtn: document.getElementById('filter-month-btn'),
       filterAllBtn: document.getElementById('filter-all-btn'),
+      statsMonthPicker: document.getElementById('stats-month-picker'),
       statDaysTogether: document.getElementById('stat-days-together'),
       statTotalMeals: document.getElementById('stat-total-meals'),
       statLoveCount: document.getElementById('stat-love-count'),
       statStreak: document.getElementById('stat-streak'),
       mealsBreakdown: document.getElementById('meals-breakdown'),
       topActivitiesList: document.getElementById('top-activities-list'),
+      exportPeriodSelect: document.getElementById('export-period-select'),
+      exportCsvBtn: document.getElementById('export-csv-btn'),
+      exportTxtBtn: document.getElementById('export-txt-btn'),
+      exportJsonBtn: document.getElementById('export-json-btn'),
+      importJsonInput: document.getElementById('import-json-input'),
+      historySearchInput: document.getElementById('history-search-input'),
       historyFilterSelect: document.getElementById('history-filter-select'),
       historyTimeline: document.getElementById('history-timeline'),
       // Setup Modal
@@ -623,10 +710,36 @@
     }
 
     // =========================================================================
-    // 4. SINCRONIZACIÓN CON FIRESTORE (EN TIEMPO REAL)
+    // 4. PERSISTENCIA LOCAL + SINCRONIZACIÓN CON FIRESTORE (EN TIEMPO REAL)
     // =========================================================================
     function sanitizeRoomCode(raw) {
       return raw.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-') || 'nuestro-nidito';
+    }
+
+    function getLocalStorageKey() {
+      return `couple_entries_backup_${sanitizeRoomCode(state.roomCode)}`;
+    }
+
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem(getLocalStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.entries = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudo leer respaldo local:', e);
+      }
+    }
+
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem(getLocalStorageKey(), JSON.stringify(state.entries));
+      } catch (e) {
+        console.warn('No se pudo guardar respaldo local:', e);
+      }
     }
 
     function getRoomCollectionRef() {
@@ -636,30 +749,43 @@
     }
 
     async function saveEntryToCloud(updatedEntry) {
-      // Actualización optimista en memoria para respuesta instantánea en pantalla
-      state.entries[updatedEntry.date] = updatedEntry;
+      // 1. Actualización optimista en memoria + respaldo automático en localStorage
+      const entryToSave = {
+        ...updatedEntry,
+        updatedAt: Date.now()
+      };
+      state.entries[entryToSave.date] = entryToSave;
+      saveLocalBackup();
+
       renderDailyView();
       if (state.activeTab === 'stats') renderStatsView();
 
+      // 2. Guardar en la nube (Firebase Firestore) si está conectado
       if (!db || !currentUser) {
-        showToast('Guardado localmente (sin nube configurada)', '💾');
+        el.syncStatus.textContent = `Guardado en dispositivo · Sala "${state.roomCode}"`;
         return;
       }
 
       try {
+        el.syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        el.syncStatus.textContent = 'Guardando en la nube...';
         const collectionName = `couple_${sanitizeRoomCode(state.roomCode)}`;
-        const docRef = doc(db, 'artifacts', appId, 'public', 'data', collectionName, updatedEntry.date);
-        await setDoc(docRef, {
-          ...updatedEntry,
-          updatedAt: Date.now()
-        });
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', collectionName, entryToSave.date);
+        await setDoc(docRef, entryToSave);
+        el.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        el.syncStatus.textContent = `Guardado en la nube ✓ · "${state.roomCode}"`;
       } catch (error) {
         console.error('Error al guardar en Firestore:', error);
-        showToast('Error al sincronizar con la nube', '⚠️');
+        el.syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        el.syncStatus.textContent = 'Guardado local (sin conexión a nube)';
       }
     }
 
     function subscribeToRoomData() {
+      // Cargar primero lo que haya en respaldo local para visualización inmediata
+      loadLocalBackup();
+      renderDailyView();
+
       if (!db || !currentUser) return;
 
       if (unsubscribeSnapshot) {
@@ -677,26 +803,36 @@
           snapshot.forEach((docSnap) => {
             loaded[docSnap.id] = docSnap.data();
           });
-          state.entries = loaded;
+          // Combinar datos locales no subidos con datos de la nube (gana el más reciente)
+          const merged = { ...state.entries };
+          Object.entries(loaded).forEach(([dateKey, cloudData]) => {
+            const localData = merged[dateKey];
+            if (!localData || (cloudData.updatedAt || 0) >= (localData.updatedAt || 0)) {
+              merged[dateKey] = cloudData;
+            }
+          });
+          state.entries = merged;
+          saveLocalBackup();
 
           el.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-          el.syncStatus.textContent = `En línea · Sala "${state.roomCode}"`;
+          el.syncStatus.textContent = `Sincronizado ✓ · Sala "${state.roomCode}"`;
 
           renderDailyView();
           if (state.activeTab === 'stats') renderStatsView();
         },
         (error) => {
           console.error('Error en onSnapshot:', error);
-          el.syncDot.className = 'w-2 h-2 rounded-full bg-red-500';
-          el.syncStatus.textContent = 'Error de conexión';
+          el.syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          el.syncStatus.textContent = 'Modo respaldo local activo';
         }
       );
     }
 
     async function initFirebase() {
+      loadLocalBackup();
       if (!firebaseConfig) {
-        el.syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        el.syncStatus.textContent = 'Modo sin nube (Configurar ⚙️)';
+        el.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        el.syncStatus.textContent = `Guardado local activo · "${state.roomCode}"`;
         renderDailyView();
         return;
       }
@@ -729,18 +865,69 @@
     // =========================================================================
     // 5. RENDERIZADO DE LA VISTA DIARIA
     // =========================================================================
+    function renderMonthStrip() {
+      const [yearStr, monthStr] = state.selectedDate.split('-');
+      const year = Number(yearStr);
+      const month = Number(monthStr);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      const monthDateObj = new Date(year, month - 1, 1);
+      el.monthStripLabel.textContent = monthDateObj.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+
+      const chips = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${yearStr}-${monthStr}-${String(d).padStart(2, '0')}`;
+        const entry = state.entries[iso];
+        const isSelected = iso === state.selectedDate;
+        const isMet = entry && entry.met;
+        const isLove = entry && entry.love;
+
+        let baseClasses = 'shrink-0 w-9 h-11 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition border ';
+        if (isSelected) {
+          baseClasses += 'bg-espresso-900 text-white border-espresso-900 shadow-sm scale-105';
+        } else if (isMet) {
+          baseClasses += 'bg-terracotta-400/15 text-espresso-900 border-terracotta-400/40 hover:bg-terracotta-400/25';
+        } else {
+          baseClasses += 'bg-cream-50 text-espresso-800/60 border-cream-200/70 hover:bg-cream-100';
+        }
+
+        const dotHtml = isLove
+          ? `<span class="w-1.5 h-1.5 rounded-full bg-blush-500 mt-0.5"></span>`
+          : isMet
+            ? `<span class="w-1.5 h-1.5 rounded-full bg-terracotta-500 mt-0.5"></span>`
+            : `<span class="w-1.5 h-1.5 rounded-full bg-transparent mt-0.5"></span>`;
+
+        chips.push(`
+          <button type="button" data-strip-date="${iso}" class="${baseClasses}">
+            <span>${d}</span>
+            ${dotHtml}
+          </button>
+        `);
+      }
+      el.monthDaysStrip.innerHTML = chips.join('');
+    }
+
     function renderDailyView() {
       const entry = getCurrentEntry();
       const todayISO = getTodayISO();
+      const hasSavedRecord = Boolean(state.entries[state.selectedDate]);
 
-      // Fecha
+      // Fecha e indicador de guardado
       el.datePicker.value = state.selectedDate;
       el.humanDateLabel.textContent = formatHumanDate(state.selectedDate);
+      if (hasSavedRecord) {
+        el.daySavedBadge.classList.remove('hidden');
+      } else {
+        el.daySavedBadge.classList.add('hidden');
+      }
+
       if (state.selectedDate !== todayISO) {
         el.todayBtn.classList.remove('hidden');
       } else {
         el.todayBtn.classList.add('hidden');
       }
+
+      renderMonthStrip();
 
       // Toggle "¿Nos juntamos?"
       el.toggleMetBtn.setAttribute('aria-checked', String(entry.met));
@@ -831,13 +1018,50 @@
     // =========================================================================
     // 6. RENDERIZADO DE ESTADÍSTICAS E HISTORIAL
     // =========================================================================
+    function formatMonthName(ymStr) {
+      if (ymStr === 'all') return 'Todo el historial completo';
+      const [y, m] = ymStr.split('-').map(Number);
+      const d = new Date(y, m - 1, 1);
+      const label = d.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+
+    function populateExportPeriods() {
+      const monthsSet = new Set([getTodayISO().slice(0, 7), state.selectedStatsMonth]);
+      Object.values(state.entries).forEach((e) => {
+        if (e && e.date && e.date.length >= 7) {
+          monthsSet.add(e.date.slice(0, 7));
+        }
+      });
+      const sortedMonths = Array.from(monthsSet).sort((a, b) => b.localeCompare(a));
+      const previousVal = el.exportPeriodSelect.value;
+
+      const optionsHtml = sortedMonths.map((ym) => `<option value="${ym}">${formatMonthName(ym)}</option>`).join('') +
+        `<option value="all">📚 Todo el historial completo</option>`;
+      el.exportPeriodSelect.innerHTML = optionsHtml;
+
+      if (previousVal && (sortedMonths.includes(previousVal) || previousVal === 'all')) {
+        el.exportPeriodSelect.value = previousVal;
+      } else {
+        el.exportPeriodSelect.value = state.selectedStatsMonth;
+      }
+    }
+
     function renderStatsView() {
-      const currentMonthPrefix = getTodayISO().slice(0, 7); // "YYYY-MM"
+      el.statsMonthPicker.value = state.selectedStatsMonth;
+      if (state.statsPeriod === 'month') {
+        el.statsMonthPicker.classList.remove('hidden');
+      } else {
+        el.statsMonthPicker.classList.add('hidden');
+      }
+
+      populateExportPeriods();
+
       const allEntries = Object.values(state.entries).filter((e) => e && e.met);
 
       // Filtrar por período
       const filteredEntries = state.statsPeriod === 'month'
-        ? allEntries.filter((e) => e.date && e.date.startsWith(currentMonthPrefix))
+        ? allEntries.filter((e) => e.date && e.date.startsWith(state.selectedStatsMonth))
         : allEntries;
 
       // KPIs
@@ -933,6 +1157,16 @@
         timelineEntries = timelineEntries.filter((e) => e.note && e.note.trim().length > 0);
       }
 
+      if (state.historySearch.trim()) {
+        const q = state.historySearch.trim().toLowerCase();
+        timelineEntries = timelineEntries.filter((e) => {
+          const inNote = (e.note || '').toLowerCase().includes(q);
+          const inActs = (e.activities || []).some((a) => a.toLowerCase().includes(q));
+          const inDate = (e.date || '').includes(q);
+          return inNote || inActs || inDate;
+        });
+      }
+
       if (timelineEntries.length === 0) {
         el.historyTimeline.innerHTML = `
           <div class="text-center py-8 text-xs text-espresso-800/50">
@@ -977,6 +1211,174 @@
     }
 
     // =========================================================================
+    // 6.5. EXPORTACIÓN Y DESCARGA DE DATOS (CSV, TXT, JSON)
+    // =========================================================================
+    function triggerFileDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function getEntriesForExport(periodVal) {
+      const all = Object.values(state.entries).filter((e) => e && e.date);
+      const filtered = periodVal === 'all'
+        ? all
+        : all.filter((e) => e.date.startsWith(periodVal));
+      return filtered.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function exportPeriodToCSV() {
+      const periodVal = el.exportPeriodSelect.value;
+      const entries = getEntriesForExport(periodVal);
+      if (entries.length === 0) {
+        showToast('No hay registros guardados en ese período', '📭');
+        return;
+      }
+
+      const headers = [
+        'Fecha',
+        'Día de la semana',
+        'Nos juntamos',
+        'Desayuno',
+        'Almuerzo',
+        'Merienda',
+        'Cena',
+        'Hubo amor',
+        'Actividades',
+        'Notas'
+      ];
+
+      const escapeCSV = (val) => {
+        const s = String(val ?? '').replace(/"/g, '""');
+        return `"${s}"`;
+      };
+
+      const rows = entries.map((e) => {
+        const [y, m, d] = e.date.split('-').map(Number);
+        const weekday = new Date(y, m - 1, d).toLocaleDateString('es-AR', { weekday: 'long' });
+        const meals = e.meals || [];
+        return [
+          escapeCSV(e.date),
+          escapeCSV(weekday),
+          escapeCSV(e.met ? 'Sí' : 'No'),
+          escapeCSV(meals.includes('desayuno') ? 'Sí' : 'No'),
+          escapeCSV(meals.includes('almuerzo') ? 'Sí' : 'No'),
+          escapeCSV(meals.includes('merienda') ? 'Sí' : 'No'),
+          escapeCSV(meals.includes('cena') ? 'Sí' : 'No'),
+          escapeCSV(e.love ? 'Sí' : 'No'),
+          escapeCSV((e.activities || []).join(' | ')),
+          escapeCSV(e.note || '')
+        ].join(';');
+      });
+
+      // BOM UTF-8 (\uFEFF) para que Excel abra bien tildes y eñes
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+      const fileLabel = periodVal === 'all' ? 'historico-completo' : periodVal;
+      triggerFileDownload(csvContent, `nuestro-diario-${fileLabel}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Planilla Excel (.csv) descargada', '📊');
+    }
+
+    function exportPeriodToTXT() {
+      const periodVal = el.exportPeriodSelect.value;
+      const entries = getEntriesForExport(periodVal).filter((e) => e.met);
+      if (entries.length === 0) {
+        showToast('No hay encuentros marcados en ese período', '📭');
+        return;
+      }
+
+      const title = formatMonthName(periodVal);
+      const totalMeals = entries.reduce((acc, e) => acc + (e.meals || []).length, 0);
+      const totalLove = entries.filter((e) => e.love).length;
+      const mealLabels = { desayuno: 'Desayuno', almuerzo: 'Almuerzo', merienda: 'Merienda', cena: 'Cena' };
+
+      const lines = [
+        '====================================================',
+        `❤️ NUESTRO DIARIO — ${title.toUpperCase()}`,
+        '====================================================',
+        `• Días que nos juntamos: ${entries.length}`,
+        `• Comidas compartidas: ${totalMeals}`,
+        `• Veces que hubo amor: ${totalLove}`,
+        '----------------------------------------------------',
+        ''
+      ];
+
+      entries.forEach((e) => {
+        const [y, m, d] = e.date.split('-').map(Number);
+        const datePretty = new Date(y, m - 1, d).toLocaleDateString('es-AR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        lines.push(`📅 ${datePretty} (${e.date})`);
+        if ((e.meals || []).length > 0) {
+          lines.push(`   🍽️ Comidas: ${e.meals.map((k) => mealLabels[k] || k).join(', ')}`);
+        }
+        if (e.love) {
+          lines.push('   ❤️ Hubo amor');
+        }
+        if ((e.activities || []).length > 0) {
+          lines.push(`   ✨ Actividades: ${e.activities.join(', ')}`);
+        }
+        if (e.note && e.note.trim()) {
+          lines.push(`   📝 Nota: "${e.note.trim()}"`);
+        }
+        lines.push('');
+      });
+
+      const fileLabel = periodVal === 'all' ? 'historico-completo' : periodVal;
+      triggerFileDownload(lines.join('\n'), `nuestro-diario-${fileLabel}.txt`, 'text/plain;charset=utf-8;');
+      showToast('Diario resumen (.txt) descargado', '📖');
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        app: 'Nuestro Diario - Tracker de Pareja',
+        roomCode: state.roomCode,
+        exportedAt: new Date().toISOString(),
+        entries: state.entries
+      };
+      triggerFileDownload(
+        JSON.stringify(payload, null, 2),
+        `respaldo-nuestro-diario-${getTodayISO()}.json`,
+        'application/json;charset=utf-8;'
+      );
+      showToast('Copia de seguridad (.json) descargada', '💾');
+    }
+
+    function importBackupJSON(file) {
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const importedEntries = parsed.entries || parsed;
+          if (!importedEntries || typeof importedEntries !== 'object') {
+            showToast('Archivo de respaldo no válido', '⚠️');
+            return;
+          }
+          let count = 0;
+          for (const [dateKey, entryObj] of Object.entries(importedEntries)) {
+            if (entryObj && entryObj.date) {
+              await saveEntryToCloud(entryObj);
+              count++;
+            }
+          }
+          showToast(`Se restauraron ${count} días correctamente`, '✅');
+        } catch (err) {
+          console.error(err);
+          showToast('Error al leer el archivo .json', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
     // 7. EVENT LISTENERS E INTERACCIONES
     // =========================================================================
     function bindEvents() {
@@ -1005,6 +1407,13 @@
           state.selectedDate = e.target.value;
           renderDailyView();
         }
+      });
+
+      el.monthDaysStrip.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-strip-date]');
+        if (!btn) return;
+        state.selectedDate = btn.dataset.stripDate;
+        renderDailyView();
       });
 
       el.prevDayBtn.addEventListener('click', () => {
@@ -1059,43 +1468,19 @@
         btn.addEventListener('click', () => {
           const act = btn.dataset.act;
           const entry = { ...getCurrentEntry() };
-          const list = new Set(entry.activities || []);
-          if (list.has(act)) {
-            list.delete(act);
-          } else {
-            list.add(act);
-          }
-          entry.activities = Array.from(list);
+      // Guardar Nota (con autoguardado tras pausa de escritura + botón manual)
+      let noteDebounceTimer = null;
+      el.dayNoteInput.addEventListener('input', () => {
+        clearTimeout(noteDebounceTimer);
+        noteDebounceTimer = setTimeout(() => {
+          const entry = { ...getCurrentEntry() };
+          entry.note = el.dayNoteInput.value.trim();
           saveEntryToCloud(entry);
-        });
+        }, 900);
       });
 
-      // Formulario Actividad Personalizada
-      el.customActivityForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = el.customActivityInput.value.trim();
-        if (!val) return;
-        const entry = { ...getCurrentEntry() };
-        const list = new Set(entry.activities || []);
-        list.add(val);
-        entry.activities = Array.from(list);
-        el.customActivityInput.value = '';
-        saveEntryToCloud(entry);
-        showToast('Actividad agregada', '✨');
-      });
-
-      // Quitar Actividad de la lista (delegación de eventos)
-      el.selectedActivitiesList.addEventListener('click', (e) => {
-        const removeBtn = e.target.closest('[data-remove-act]');
-        if (!removeBtn) return;
-        const actToRemove = removeBtn.dataset.removeAct;
-        const entry = { ...getCurrentEntry() };
-        entry.activities = (entry.activities || []).filter((a) => a !== actToRemove);
-        saveEntryToCloud(entry);
-      });
-
-      // Guardar Nota
       el.saveNoteBtn.addEventListener('click', () => {
+        clearTimeout(noteDebounceTimer);
         const entry = { ...getCurrentEntry() };
         entry.note = el.dayNoteInput.value.trim();
         saveEntryToCloud(entry);
@@ -1128,8 +1513,32 @@
         renderStatsView();
       });
 
+      el.statsMonthPicker.addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.selectedStatsMonth = e.target.value;
+          el.exportPeriodSelect.value = e.target.value;
+          renderStatsView();
+        }
+      });
+
+      // Botones de Exportación y Respaldo
+      el.exportCsvBtn.addEventListener('click', exportPeriodToCSV);
+      el.exportTxtBtn.addEventListener('click', exportPeriodToTXT);
+      el.exportJsonBtn.addEventListener('click', exportBackupJSON);
+      el.importJsonInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          importBackupJSON(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
       el.historyFilterSelect.addEventListener('change', (e) => {
         state.historyFilter = e.target.value;
+        renderStatsView();
+      });
+
+      el.historySearchInput.addEventListener('input', (e) => {
+        state.historySearch = e.target.value;
         renderStatsView();
       });
 
